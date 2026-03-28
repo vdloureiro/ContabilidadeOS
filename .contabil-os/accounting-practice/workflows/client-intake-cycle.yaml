@@ -1,0 +1,177 @@
+workflow:
+  id: client-intake-cycle
+  name: "Ciclo de Onboarding de Novo Cliente"
+  version: "1.0.0"
+  orchestrator: "@case-manager"
+  description: >
+    Workflow completo de onboarding de novo cliente no escritório contábil.
+    Desde o primeiro contato até a distribuição ao agente especialista,
+    passando por entrevista, coleta de documentos, análise de regime
+    tributário e aprovação do contador responsável.
+
+triggers:
+  - type: manual
+    description: "Novo cliente entra em contato com o escritório"
+  - type: manual
+    description: "Indicação de cliente existente"
+  - type: manual
+    description: "Migração de escritório anterior"
+
+config:
+  timeouts:
+    1_triagem: "2d"
+    2_coleta_documentos: "10d"
+    3_analise_regime: "3d"
+    4_checkpoint_contador: "2d"
+    5_distribuicao: "1d"
+  checkpoints:
+    requireHumanDecision: true
+    decisionPoints:
+      - phase: "4_checkpoint_contador"
+        options: ["PROSSEGUIR", "AJUSTAR", "RECUSAR"]
+
+phases:
+  1_triagem:
+    agent: "@intake"
+    task: "tasks/intake/entrevista-cliente.md"
+    description: >
+      Realizar entrevista estruturada com o potencial cliente.
+      Coletar dados da empresa, CNPJ, CNAE, regime tributário atual,
+      faturamento, número de empregados e serviços desejados.
+    inputs:
+      - "Contato inicial do cliente (telefone, e-mail ou presencial)"
+    outputs:
+      - "Formulário de entrevista preenchido"
+      - "Avaliação preliminar de complexidade"
+      - "Lista de documentos a solicitar"
+    success: "2_coleta_documentos"
+    failure: "error_dados_insuficientes"
+
+  2_coleta_documentos:
+    agent: "@intake"
+    task: "tasks/intake/coleta-documentos.md"
+    description: >
+      Coletar toda a documentação necessária do cliente: contrato social,
+      demonstrações contábeis, notas fiscais, folha de pagamento,
+      guias de impostos e demais documentos dos últimos 12 meses.
+    inputs:
+      - "Lista de documentos da fase anterior"
+      - "Dados cadastrais do cliente"
+    outputs:
+      - "Dossiê digital do cliente"
+      - "Ficha do cliente (CLIENT-{ANO}-{SEQ})"
+      - "Lista de pendências documentais"
+    parallel_task: "tasks/intake/ficha-cliente.md"
+    success: "3_analise_regime"
+    failure: "error_documentacao_incompleta"
+
+  3_analise_regime:
+    agent: "@strategist"
+    task: "tasks/analise/analise-regime-tributario.md"
+    description: >
+      Analisar comparativamente os regimes tributários disponíveis
+      (Simples Nacional, Lucro Presumido, Lucro Real) e recomendar
+      o regime mais vantajoso para o cliente, com simulações e
+      memória de cálculo.
+    inputs:
+      - "Ficha do cliente completa"
+      - "Faturamento dos últimos 12 meses"
+      - "Folha de pagamento"
+      - "Projeção de faturamento"
+    outputs:
+      - "Relatório comparativo de regimes"
+      - "Simulações com memória de cálculo"
+      - "Regime recomendado"
+      - "Economia estimada"
+    secondary_task: "tasks/analise/analise-enquadramento.md"
+    success: "4_checkpoint_contador"
+    failure: "error_dados_financeiros_insuficientes"
+
+  4_checkpoint_contador:
+    agent: "human"
+    type: "decision"
+    description: >
+      O contador responsável analisa o relatório de regime tributário,
+      a ficha do cliente e a documentação recebida para decidir se
+      aceita o cliente e confirma o regime recomendado.
+    inputs:
+      - "Relatório comparativo de regimes"
+      - "Ficha do cliente"
+      - "Dossiê documental"
+      - "Análise de enquadramento"
+    decisions:
+      PROSSEGUIR:
+        description: "Aceitar cliente e confirmar regime recomendado"
+        next: "5_distribuicao"
+      AJUSTAR:
+        description: "Solicitar ajustes na análise ou regime diferente"
+        next: "3_analise_regime"
+      RECUSAR:
+        description: "Não aceitar o cliente (comunicar motivo)"
+        next: "end_recusa"
+
+  5_distribuicao:
+    agent: "@case-manager"
+    task: "tasks/gestao/distribuir-cliente.md"
+    description: >
+      Distribuir o cliente ao agente especialista adequado conforme
+      regime tributário aprovado, configurar calendário de obrigações
+      e iniciar os trabalhos contábeis.
+    inputs:
+      - "Ficha do cliente aprovada"
+      - "Regime tributário confirmado"
+      - "Serviços contratados"
+    outputs:
+      - "Cliente distribuído ao agente especialista"
+      - "Calendário de obrigações configurado"
+      - "Cronograma de trabalho definido"
+    routing:
+      simples: "@simples"
+      presumido: "@lucro-presumido"
+      real: "@lucro-real"
+      mei: "@simples"
+    success: "end_success"
+    failure: "error_distribuicao"
+
+  end_success:
+    type: "terminal"
+    description: "Cliente onboardado com sucesso. Trabalhos iniciados."
+
+  end_recusa:
+    type: "terminal"
+    description: "Cliente não aceito. Comunicar motivo com cordialidade."
+
+error_handlers:
+  error_dados_insuficientes:
+    action: notify
+    target: "@intake"
+    message: "Dados insuficientes para prosseguir. Agendar nova entrevista."
+    retry: true
+
+  error_documentacao_incompleta:
+    action: notify
+    target: "@intake"
+    message: "Documentação incompleta. Enviar checklist de pendências ao cliente."
+    retry: true
+    timeout: "15d"
+
+  error_dados_financeiros_insuficientes:
+    action: escalate
+    target: "human"
+    message: "Dados financeiros insuficientes para análise de regime. Solicitar informações adicionais."
+
+  error_distribuicao:
+    action: escalate
+    target: "human"
+    message: "Erro na distribuição do cliente. Verificar carga dos agentes."
+
+state:
+  persistence: ".ai/workflow-state/"
+  format: yaml
+  autoResume: true
+  tracking:
+    - clientId: "CLIENT-{ANO}-{SEQ}"
+    - startDate: "timestamp"
+    - currentPhase: "phase_id"
+    - decisions: []
+    - completedPhases: []

@@ -1,0 +1,40 @@
+name: "squad-auditoria"
+version: 1.0.0
+description: "Squad especializado em Auditoria — controles internos, compliance"
+author: "ContabilidadeOS"
+license: MIT
+
+aios:
+  minVersion: "1.0.0"
+  type: squad
+  domain: accounting
+
+jurisdiction:
+  country: "BR"
+  areas:
+    - auditoria
+    - controles-internos
+    - compliance
+    - risco
+
+components:
+  agents:
+    - agents/auditoria.md
+    - agents/researcher.md
+    - agents/reviewer.md
+  tasks:
+    - tasks/*.md
+  workflows:
+    - workflows/*.yaml
+  templates:
+    - templates/*.md
+  checklists:
+    - checklists/*.md
+
+dependencies: []
+
+keywords:
+  - contabilidade-os
+  - squad
+  - auditoria
+  - compliance

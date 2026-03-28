@@ -1,0 +1,15 @@
+bundle:
+  name: "Equipe Consultiva"
+  icon: "🎯"
+  description: "Planejamento tributário e consultoria"
+
+agents:
+  - intake
+  - strategist
+  - tributario
+  - researcher
+  - reviewer
+  - case-manager
+
+workflows:
+  - client-intake-cycle.yaml

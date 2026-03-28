@@ -1,0 +1,43 @@
+name: "squad-simples"
+version: 1.0.0
+description: "Squad especializado em Simples Nacional — DAS, MEI, PGDAS-D, DEFIS"
+author: "ContabilidadeOS"
+license: MIT
+
+aios:
+  minVersion: "1.0.0"
+  type: squad
+  domain: accounting
+
+jurisdiction:
+  country: "BR"
+  areas:
+    - simples-nacional
+    - das
+    - mei
+    - pgdas
+    - defis
+    - fator-r
+
+components:
+  agents:
+    - agents/simples.md
+    - agents/researcher.md
+    - agents/reviewer.md
+  tasks:
+    - tasks/*.md
+  workflows:
+    - workflows/*.yaml
+  templates:
+    - templates/*.md
+  checklists:
+    - checklists/*.md
+
+dependencies: []
+
+keywords:
+  - contabilidade-os
+  - squad
+  - simples
+  - das
+  - mei

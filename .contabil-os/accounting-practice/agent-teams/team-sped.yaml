@@ -1,0 +1,17 @@
+bundle:
+  name: "Equipe SPED"
+  icon: "💻"
+  description: "SPED e obrigações acessórias digitais"
+
+agents:
+  - intake
+  - escrituracao
+  - fiscal
+  - sped
+  - verificador
+  - reviewer
+  - case-manager
+
+workflows:
+  - monthly-closing-cycle.yaml
+  - annual-closing-cycle.yaml

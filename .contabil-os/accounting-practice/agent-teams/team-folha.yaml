@@ -1,0 +1,14 @@
+bundle:
+  name: "Equipe Departamento Pessoal"
+  icon: "👷"
+  description: "Folha de pagamento, encargos e obrigações trabalhistas"
+
+agents:
+  - intake
+  - folha
+  - verificador
+  - reviewer
+  - case-manager
+
+workflows:
+  - payroll-cycle.yaml

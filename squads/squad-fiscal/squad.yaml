@@ -1,0 +1,43 @@
+name: "squad-fiscal"
+version: 1.0.0
+description: "Squad especializado em Escrita Fiscal — ICMS, ISS, PIS, COFINS, IPI, NF-e"
+author: "ContabilidadeOS"
+license: MIT
+
+aios:
+  minVersion: "1.0.0"
+  type: squad
+  domain: accounting
+
+jurisdiction:
+  country: "BR"
+  areas:
+    - fiscal
+    - icms
+    - iss
+    - pis-cofins
+    - ipi
+    - nfe
+
+components:
+  agents:
+    - agents/fiscal.md
+    - agents/researcher.md
+    - agents/reviewer.md
+  tasks:
+    - tasks/*.md
+  workflows:
+    - workflows/*.yaml
+  templates:
+    - templates/*.md
+  checklists:
+    - checklists/*.md
+
+dependencies: []
+
+keywords:
+  - contabilidade-os
+  - squad
+  - fiscal
+  - icms
+  - iss

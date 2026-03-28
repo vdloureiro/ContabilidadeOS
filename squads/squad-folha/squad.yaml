@@ -1,0 +1,43 @@
+name: "squad-folha"
+version: 1.0.0
+description: "Squad especializado em Departamento Pessoal — folha, eSocial, FGTS, INSS"
+author: "ContabilidadeOS"
+license: MIT
+
+aios:
+  minVersion: "1.0.0"
+  type: squad
+  domain: accounting
+
+jurisdiction:
+  country: "BR"
+  areas:
+    - folha-pagamento
+    - esocial
+    - fgts
+    - inss
+    - rescisao
+    - ferias
+
+components:
+  agents:
+    - agents/folha.md
+    - agents/researcher.md
+    - agents/reviewer.md
+  tasks:
+    - tasks/*.md
+  workflows:
+    - workflows/*.yaml
+  templates:
+    - templates/*.md
+  checklists:
+    - checklists/*.md
+
+dependencies: []
+
+keywords:
+  - contabilidade-os
+  - squad
+  - folha
+  - esocial
+  - dp

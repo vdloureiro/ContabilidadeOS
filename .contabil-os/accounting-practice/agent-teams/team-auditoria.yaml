@@ -1,0 +1,14 @@
+bundle:
+  name: "Equipe Auditoria"
+  icon: "🔍"
+  description: "Auditoria interna e controles"
+
+agents:
+  - intake
+  - auditoria
+  - verificador
+  - reviewer
+  - case-manager
+
+workflows:
+  - audit-cycle.yaml

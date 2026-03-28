@@ -1,0 +1,98 @@
+# ─────────────────────────────────────────────────────────────────────
+# ContabilidadeOS Project Configuration (Level 2 — Per Office)
+# Override framework defaults here for your specific accounting office
+# ─────────────────────────────────────────────────────────────────────
+
+office:
+  name: "Escritório de Contabilidade"
+  crcNumber: ""              # Número CRC do escritório
+  cnpj: ""
+  state: "SP"                # Estado de atuação principal
+  city: "São Paulo"
+  areas:
+    - contabilidade
+    - fiscal
+    - departamento-pessoal
+    - tributario
+
+# ─── Jurisdição Fiscal ──────────────────────────────────────────────
+
+jurisdiction:
+  defaultState: "SP"
+  activeSEFAZ:
+    estadual:
+      - "SEFAZ-SP"
+    municipal:
+      - "SF-SP"
+  federalAuthorities:
+    - "RFB"
+    - "PGFN"
+
+# ─── Contadores Responsáveis ────────────────────────────────────────
+# Contadores humanos que aprovam documentos finais
+
+accountants:
+  - name: ""
+    crc: ""
+    areas: ["contabilidade", "fiscal"]
+    email: ""
+  # Adicione mais contadores conforme necessário
+
+# ─── Active Agent Team ───────────────────────────────────────────────
+
+activeTeam: "team-full"
+
+# ─── Modelo de IA ────────────────────────────────────────────────────
+
+ai:
+  defaultModel: "claude-sonnet-4-5-20250929"
+  fallbackModel: "gpt-4o"
+  temperature: 0.2  # Baixo para precisão contábil
+  maxTokens: 8192
+
+# ─── Custom Holidays ─────────────────────────────────────────────────
+
+deadlines:
+  customHolidays:
+    - date: "2026-01-25"
+      name: "Aniversário de São Paulo"
+      scope: "municipal"
+    # Adicione feriados locais
+
+# ─── Templates Preferences ───────────────────────────────────────────
+
+templates:
+  documentHeader:
+    showLogo: true
+    showCRC: true
+    defaultFont: "Arial"
+    fontSize: 11
+  formatting:
+    lineSpacing: 1.5
+    margins: "3cm top, 2cm others"
+    paragraphIndent: "1.25cm"
+
+# ─── Integrations ────────────────────────────────────────────────────
+
+integrations:
+  ecac:
+    enabled: false
+    certificate: ""
+  sped:
+    enabled: false
+    pva: ""  # Programa Validador e Assinador
+  esocial:
+    enabled: false
+    url: ""
+  simples-nacional:
+    enabled: false
+    url: ""
+  nfe:
+    enabled: false
+    emitter: ""  # Sistema emissor de NF-e
+  dominio:
+    enabled: false
+    url: ""
+  googleCalendar:
+    enabled: false
+    calendarId: ""

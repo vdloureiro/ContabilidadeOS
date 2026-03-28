@@ -1,0 +1,261 @@
+workflow:
+  id: annual-closing-cycle
+  name: "Ciclo de Fechamento Anual"
+  version: "1.0.0"
+  orchestrator: "@case-manager"
+  description: >
+    Workflow completo do fechamento contábil anual. Desde o encerramento
+    das contas de resultado até a transmissão do SPED Contábil (ECD) e
+    SPED Fiscal (ECF), passando pela elaboração de todas as demonstrações
+    contábeis obrigatórias e quality gates de verificação e revisão.
+
+triggers:
+  - type: scheduled
+    description: "Após conclusão do fechamento mensal de dezembro"
+    schedule: "janeiro de cada ano"
+  - type: manual
+    description: "Encerramento de exercício social (se diferente do calendário)"
+
+config:
+  timeouts:
+    1_fechamento_anual: "15d"
+    2_demonstracoes: "15d"
+    3_sped_anual: "20d"
+    4_verificacao: "5d"
+    5_revisao: "5d"
+    6_checkpoint_contador: "5d"
+    7_transmissao: "10d"
+  checkpoints:
+    requireHumanDecision: true
+    decisionPoints:
+      - phase: "6_checkpoint_contador"
+        options: ["APROVAR", "AJUSTAR", "REABRIR"]
+  deadlines:
+    ecd: "ultimo dia util de maio"
+    ecf: "ultimo dia util de julho"
+    dirf: "ultimo dia util de fevereiro"
+    defis: "31 de marco"
+    rais: "conforme calendario anual"
+
+phases:
+  1_fechamento_anual:
+    agent: "@escrituracao"
+    task: "tasks/escrituracao/escrituracao-contabil.md"
+    description: >
+      Realizar o fechamento contábil do exercício: encerrar contas
+      de resultado, apurar lucro/prejuízo do exercício, transferir
+      resultado para Patrimônio Líquido, realizar lançamentos de
+      ajuste finais e inventário.
+    inputs:
+      - "Balancetes mensais de janeiro a dezembro (conciliados)"
+      - "Inventário físico (se aplicável)"
+      - "Informações sobre eventos relevantes do exercício"
+    outputs:
+      - "Contas de resultado encerradas"
+      - "Resultado do exercício apurado"
+      - "Livro Diário anual finalizado"
+      - "Livro Razão anual finalizado"
+      - "Balancete de encerramento"
+    steps:
+      - "Conferir 12 balancetes mensais estão completos e conciliados"
+      - "Realizar lançamentos de ajuste finais (depreciação, provisões, PCLD)"
+      - "Encerrar contas de resultado (débito receitas, crédito despesas)"
+      - "Apurar resultado: lucro ou prejuízo"
+      - "Transferir resultado para conta de Lucros/Prejuízos Acumulados"
+      - "Destinar resultado conforme deliberação societária"
+    success: "2_demonstracoes"
+    failure: "error_fechamento"
+
+  2_demonstracoes:
+    agent: "@escrituracao"
+    tasks:
+      - "tasks/demonstracoes/balanco-patrimonial.md"
+      - "tasks/demonstracoes/dre.md"
+      - "tasks/demonstracoes/fluxo-caixa.md"
+      - "tasks/demonstracoes/notas-explicativas.md"
+    description: >
+      Elaborar o conjunto completo de demonstrações contábeis
+      obrigatórias: Balanço Patrimonial, DRE, DFC e Notas Explicativas,
+      conforme NBC TG 26 e demais normas aplicáveis.
+    inputs:
+      - "Balancete de encerramento"
+      - "Resultado do exercício"
+      - "Demonstrações do exercício anterior (comparativo)"
+    outputs:
+      - "Balanço Patrimonial (comparativo)"
+      - "DRE (comparativa)"
+      - "DFC (comparativa)"
+      - "Notas Explicativas completas"
+      - "DMPL — Demonstração das Mutações do PL (se S/A ou exigido)"
+    success: "3_sped_anual"
+    failure: "error_demonstracoes"
+
+  3_sped_anual:
+    agent: "@sped"
+    tasks:
+      - "tasks/sped/gerar-ecd.md"
+      - "tasks/sped/gerar-ecf.md"
+    description: >
+      Gerar os arquivos do SPED anual: ECD (Escrituração Contábil
+      Digital) e ECF (Escrituração Contábil Fiscal), validar nos
+      respectivos PVAs e preparar para transmissão.
+    inputs:
+      - "Livro Diário e Razão anuais"
+      - "Demonstrações contábeis"
+      - "Apuração de IRPJ e CSLL do exercício"
+      - "LALUR/LACS (se Lucro Real)"
+      - "Plano de contas mapeado para referencial RFB"
+    outputs:
+      - "Arquivo ECD gerado e validado"
+      - "Arquivo ECF gerado e validado"
+      - "Relatórios de validação dos PVAs"
+    notes:
+      - "ECD deve ser transmitida ANTES da ECF (a ECF recupera dados da ECD)"
+      - "Prazo ECD: último dia útil de maio"
+      - "Prazo ECF: último dia útil de julho"
+    success: "4_verificacao"
+    failure: "error_sped"
+
+  4_verificacao:
+    agent: "@verificador"
+    tasks:
+      - "tasks/revisao/revisar-calculos.md"
+      - "tasks/revisao/verificar-aliquotas.md"
+      - "tasks/revisao/verificar-regime.md"
+    description: >
+      Verificar exatidão dos cálculos anuais, alíquotas aplicadas
+      no exercício e regime tributário. Especial atenção ao IRPJ/CSLL
+      anual, compensação de prejuízos e LALUR.
+    inputs:
+      - "Demonstrações contábeis"
+      - "Arquivos SPED gerados"
+      - "Memórias de cálculo do exercício"
+    outputs:
+      - "Relatório de verificação anual"
+      - "Status: APROVADO / REPROVADO"
+    success: "5_revisao"
+    failure: "error_verificacao"
+
+  5_revisao:
+    agent: "@reviewer"
+    tasks:
+      - "tasks/revisao/revisar-fundamentacao.md"
+      - "tasks/revisao/revisar-conformidade-cfc.md"
+      - "tasks/revisao/revisar-consistencia.md"
+    description: >
+      Revisão completa do fechamento anual: fundamentação normativa
+      das demonstrações, conformidade com NBC/CFC e consistência
+      contábil entre todas as demonstrações e SPEDs.
+    inputs:
+      - "Demonstrações contábeis completas"
+      - "Relatórios de verificação (aprovados)"
+      - "Arquivos SPED validados"
+    outputs:
+      - "Relatório de revisão anual"
+      - "Status: APROVADO / APROVADO COM RESSALVAS / REPROVADO"
+    routing:
+      APROVADO: "6_checkpoint_contador"
+      APROVADO_COM_RESSALVAS: "6_checkpoint_contador"
+      REPROVADO: "correction_loop"
+    success: "6_checkpoint_contador"
+    failure: "correction_loop"
+
+  correction_loop:
+    agent: "@escrituracao/@sped"
+    description: "Corrigir problemas identificados e resubmeter."
+    success: "4_verificacao"
+    max_retries: 3
+    failure: "error_correcao_excedida"
+
+  6_checkpoint_contador:
+    agent: "human"
+    type: "decision"
+    description: >
+      O contador responsável revisa o fechamento anual completo:
+      demonstrações contábeis, arquivos SPED e relatórios de
+      verificação/revisão. Decisão final antes da transmissão e
+      assinatura.
+    inputs:
+      - "Conjunto completo de demonstrações"
+      - "Arquivos ECD e ECF validados"
+      - "Relatórios de verificação e revisão"
+    decisions:
+      APROVAR:
+        description: "Fechamento aprovado. Assinar e transmitir."
+        next: "7_transmissao"
+      AJUSTAR:
+        description: "Solicitar ajustes antes da transmissão."
+        next: "correction_loop"
+      REABRIR:
+        description: "Reabrir escrituração do exercício para correções significativas."
+        next: "1_fechamento_anual"
+
+  7_transmissao:
+    agent: "@sped/@case-manager"
+    description: >
+      Assinar com certificado digital do contador e representante
+      legal, transmitir ECD e ECF ao SPED, arquivar recibos e
+      atualizar controle de obrigações.
+    inputs:
+      - "Arquivos SPED aprovados"
+      - "Certificados digitais"
+    outputs:
+      - "ECD transmitida — recibo arquivado"
+      - "ECF transmitida — recibo arquivado"
+      - "Demonstrações assinadas arquivadas"
+      - "Controle de obrigações atualizado"
+    notes:
+      - "Transmitir ECD primeiro, depois ECF"
+      - "Guardar cópia dos arquivos e recibos por 5 anos"
+    success: "end_success"
+    failure: "error_transmissao"
+
+  end_success:
+    type: "terminal"
+    description: "Fechamento anual concluído. SPED transmitido. Exercício encerrado."
+
+error_handlers:
+  error_fechamento:
+    action: escalate
+    target: "human"
+    message: "Erro no fechamento anual. Verificar balancetes mensais e lançamentos."
+
+  error_demonstracoes:
+    action: escalate
+    target: "human"
+    message: "Erro na elaboração das demonstrações. Verificar consistência dos dados."
+
+  error_sped:
+    action: notify
+    target: "@sped"
+    message: "Erro na geração do SPED. Verificar plano de contas e mapeamento."
+    retry: true
+
+  error_verificacao:
+    action: notify
+    target: "@escrituracao/@sped"
+    message: "Verificação reprovada. Corrigir e resubmeter."
+    next: "correction_loop"
+
+  error_correcao_excedida:
+    action: escalate
+    target: "human"
+    message: "Máximo de correções excedido. Intervenção do contador necessária."
+
+  error_transmissao:
+    action: escalate
+    target: "human"
+    message: "Erro na transmissão do SPED. Verificar certificado digital e PVA."
+
+state:
+  persistence: ".ai/workflow-state/"
+  format: yaml
+  autoResume: true
+  tracking:
+    - clientId: "CLIENT-{ANO}-{SEQ}"
+    - exercicio: "AAAA"
+    - startDate: "timestamp"
+    - currentPhase: "phase_id"
+    - decisions: []
+    - completedPhases: []
+    - transmissoes: []

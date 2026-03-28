@@ -1,0 +1,38 @@
+name: "squad-lucro-presumido"
+version: 1.0.0
+description: "Squad especializado em Lucro Presumido — presunção, PIS/COFINS cumulativo"
+author: "ContabilidadeOS"
+license: MIT
+
+aios:
+  minVersion: "1.0.0"
+  type: squad
+  domain: accounting
+
+jurisdiction:
+  country: "BR"
+  areas:
+    - lucro-presumido
+    - presuncao
+    - pis-cofins-cumulativo
+
+components:
+  agents:
+    - agents/lucro-presumido.md
+    - agents/researcher.md
+    - agents/reviewer.md
+  tasks:
+    - tasks/*.md
+  workflows:
+    - workflows/*.yaml
+  templates:
+    - templates/*.md
+  checklists:
+    - checklists/*.md
+
+dependencies: []
+
+keywords:
+  - contabilidade-os
+  - squad
+  - lucro-presumido

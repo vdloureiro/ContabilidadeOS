@@ -1,0 +1,42 @@
+{
+  "name": "contabilidade-os",
+  "version": "1.0.0",
+  "description": "AI-Orchestrated System for Accounting Practice — Framework de orquestração multi-agente para contabilidade brasileira",
+  "main": ".contabil-os/index.js",
+  "bin": {
+    "contabil-os": "./bin/cli.js"
+  },
+  "scripts": {
+    "init": "node bin/cli.js init",
+    "doctor": "node bin/cli.js doctor",
+    "info": "node bin/cli.js info",
+    "export": "node bin/cli.js export",
+    "sync:ide": "node .contabil-os/scripts/sync-ide.js",
+    "sync:ide:claude": "node .contabil-os/scripts/sync-ide.js --target claude-code",
+    "sync:ide:cursor": "node .contabil-os/scripts/sync-ide.js --target cursor",
+    "sync:ide:codex": "node .contabil-os/scripts/sync-ide.js --target codex",
+    "validate:parity": "node .contabil-os/scripts/validate-parity.js",
+    "validate:agents": "node .contabil-os/scripts/validate-agents.js"
+  },
+  "keywords": [
+    "ai",
+    "accounting",
+    "contabilidade",
+    "fiscal",
+    "tributario",
+    "multi-agent",
+    "orchestration",
+    "framework",
+    "brazilian-accounting",
+    "sped",
+    "esocial"
+  ],
+  "author": "ContabilidadeOS",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "docx": "^9.0.0"
+  }
+}

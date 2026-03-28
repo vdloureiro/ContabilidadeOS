@@ -1,0 +1,42 @@
+name: "squad-lucro-real"
+version: 1.0.0
+description: "Squad especializado em Lucro Real — LALUR, LACS, estimativa"
+author: "ContabilidadeOS"
+license: MIT
+
+aios:
+  minVersion: "1.0.0"
+  type: squad
+  domain: accounting
+
+jurisdiction:
+  country: "BR"
+  areas:
+    - lucro-real
+    - lalur
+    - lacs
+    - irpj
+    - csll
+    - prejuizo-fiscal
+
+components:
+  agents:
+    - agents/lucro-real.md
+    - agents/researcher.md
+    - agents/reviewer.md
+  tasks:
+    - tasks/*.md
+  workflows:
+    - workflows/*.yaml
+  templates:
+    - templates/*.md
+  checklists:
+    - checklists/*.md
+
+dependencies: []
+
+keywords:
+  - contabilidade-os
+  - squad
+  - lucro-real
+  - lalur

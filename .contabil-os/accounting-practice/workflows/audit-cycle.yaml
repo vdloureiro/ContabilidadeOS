@@ -1,0 +1,247 @@
+workflow:
+  id: audit-cycle
+  name: "Ciclo de Auditoria Interna"
+  version: "1.0.0"
+  orchestrator: "@case-manager"
+  description: >
+    Workflow de auditoria interna para verificação da qualidade e
+    conformidade dos trabalhos contábeis, fiscais e trabalhistas
+    realizados pelo escritório. Pode ser executado periodicamente
+    (trimestral/semestral) ou sob demanda para clientes específicos.
+
+triggers:
+  - type: scheduled
+    description: "Auditoria periódica (trimestral ou semestral)"
+    schedule: "conforme calendário de auditoria do escritório"
+  - type: manual
+    description: "Auditoria sob demanda (solicitação do contador ou cliente)"
+  - type: manual
+    description: "Auditoria pré-fechamento anual"
+  - type: manual
+    description: "Auditoria por detecção de inconsistência"
+
+config:
+  timeouts:
+    1_planejamento: "5d"
+    2_execucao: "15d"
+    3_relatorio: "5d"
+    4_revisao: "3d"
+    5_checkpoint_contador: "3d"
+  checkpoints:
+    requireHumanDecision: true
+    decisionPoints:
+      - phase: "5_checkpoint_contador"
+        options: ["ACEITAR", "SOLICITAR_COMPLEMENTO", "REJEITAR"]
+  scope:
+    tipos:
+      - "contabil"
+      - "fiscal"
+      - "trabalhista"
+      - "compliance"
+    periodos:
+      - "mensal"
+      - "trimestral"
+      - "semestral"
+      - "anual"
+
+phases:
+  1_planejamento:
+    agent: "@auditoria"
+    description: >
+      Planejar a auditoria interna: definir escopo, período auditado,
+      áreas a examinar, amostragem, riscos e cronograma de trabalho.
+    inputs:
+      - "Escopo definido (contábil, fiscal, trabalhista, compliance)"
+      - "Período a auditar"
+      - "Clientes a auditar (todos ou selecionados)"
+      - "Resultados de auditorias anteriores (se houver)"
+    outputs:
+      - "Plano de auditoria"
+      - "Matriz de riscos"
+      - "Cronograma de trabalho"
+      - "Checklist de procedimentos por área"
+      - "Critérios de amostragem definidos"
+    steps:
+      - "Definir objetivo da auditoria (conformidade, eficiência, fraude)"
+      - "Mapear riscos por área (contábil, fiscal, trabalhista)"
+      - "Definir amostragem (% de lançamentos, clientes, períodos)"
+      - "Elaborar checklist de procedimentos por área auditada"
+      - "Definir cronograma e responsáveis"
+      - "Comunicar equipe sobre início da auditoria"
+    success: "2_execucao"
+    failure: "error_planejamento"
+
+  2_execucao:
+    agent: "@auditoria"
+    description: >
+      Executar os procedimentos de auditoria conforme o plano:
+      testes substantivos, testes de controle, conferências,
+      cruzamentos e análises.
+    inputs:
+      - "Plano de auditoria aprovado"
+      - "Acesso à escrituração contábil, fiscal e trabalhista"
+      - "Acesso às demonstrações e obrigações acessórias"
+    outputs:
+      - "Papéis de trabalho documentados"
+      - "Achados de auditoria classificados"
+      - "Evidências coletadas"
+    steps:
+      - "Auditoria Contábil:"
+      - "  - Testar amostra de lançamentos (classificação, valor, documento suporte)"
+      - "  - Conferir conciliações bancárias"
+      - "  - Verificar provisões e estimativas"
+      - "  - Testar saldos patrimoniais (confirmação de terceiros)"
+      - "  - Verificar aderência ao regime de competência"
+      - "  - Conferir Ativo = Passivo + PL"
+      - "Auditoria Fiscal:"
+      - "  - Conferir apuração de impostos (base, alíquota, resultado)"
+      - "  - Cruzar faturamento x DAS/DARF x escrituração fiscal"
+      - "  - Verificar créditos tributários aproveitados"
+      - "  - Conferir CFOP e CST das notas fiscais (amostra)"
+      - "  - Verificar cumprimento de prazos de obrigações acessórias"
+      - "  - Cruzar SPED x escrituração x guias pagas"
+      - "Auditoria Trabalhista:"
+      - "  - Conferir cálculos da folha (amostra de empregados)"
+      - "  - Verificar INSS empregado e patronal"
+      - "  - Conferir FGTS depositado x calculado"
+      - "  - Verificar cálculos de rescisão (se houver)"
+      - "  - Conferir eSocial x folha x DCTFWeb"
+      - "  - Verificar conformidade com convenção coletiva"
+      - "Auditoria de Compliance:"
+      - "  - Verificar se obrigações foram entregues no prazo"
+      - "  - Verificar se guias foram pagas no vencimento"
+      - "  - Conferir certidões negativas do cliente"
+      - "  - Verificar backup e segurança de dados"
+    success: "3_relatorio"
+    failure: "error_execucao"
+
+  3_relatorio:
+    agent: "@auditoria"
+    description: >
+      Elaborar relatório de auditoria com achados, classificação
+      de severidade, recomendações e plano de ação corretiva.
+    inputs:
+      - "Papéis de trabalho"
+      - "Achados classificados"
+      - "Evidências"
+    outputs:
+      - "Relatório de auditoria interna"
+      - "Resumo executivo"
+      - "Lista de achados com severidade"
+      - "Recomendações e plano de ação"
+    structure:
+      resumo_executivo:
+        - "Escopo e período auditado"
+        - "Conclusão geral"
+        - "Principais achados"
+      achados:
+        classificacao:
+          CRITICO: "Erro material, risco de autuação ou prejuízo financeiro"
+          ALTO: "Não conformidade relevante, correção necessária"
+          MEDIO: "Oportunidade de melhoria, risco baixo"
+          BAIXO: "Observação, boas práticas"
+        formato:
+          - "Descrição do achado"
+          - "Evidência (documento, cálculo, registro)"
+          - "Critério (norma, lei, procedimento interno)"
+          - "Impacto (financeiro, operacional, regulatório)"
+          - "Recomendação"
+          - "Prazo para correção"
+          - "Responsável"
+      plano_acao:
+        - "Ação corretiva"
+        - "Responsável"
+        - "Prazo"
+        - "Status"
+    success: "4_revisao"
+    failure: "error_relatorio"
+
+  4_revisao:
+    agent: "@reviewer"
+    tasks:
+      - "tasks/revisao/revisar-fundamentacao.md"
+      - "tasks/revisao/revisar-conformidade-cfc.md"
+    description: >
+      Revisar o relatório de auditoria: verificar se os achados
+      estão fundamentados, se as normas citadas são corretas,
+      e se as recomendações são adequadas e proporcionais.
+    inputs:
+      - "Relatório de auditoria"
+      - "Papéis de trabalho"
+      - "Evidências"
+    outputs:
+      - "Relatório de revisão"
+      - "Status: APROVADO / AJUSTES NECESSÁRIOS"
+    routing:
+      APROVADO: "5_checkpoint_contador"
+      AJUSTES: "3_relatorio"
+    success: "5_checkpoint_contador"
+    failure: "3_relatorio"
+
+  5_checkpoint_contador:
+    agent: "human"
+    type: "decision"
+    description: >
+      O contador responsável analisa o relatório de auditoria,
+      os achados e recomendações, e decide sobre as ações
+      corretivas a serem implementadas.
+    inputs:
+      - "Relatório de auditoria revisado"
+      - "Resumo executivo"
+      - "Plano de ação proposto"
+    decisions:
+      ACEITAR:
+        description: "Aceitar relatório e implementar plano de ação."
+        next: "end_success"
+      SOLICITAR_COMPLEMENTO:
+        description: "Solicitar aprofundamento em achados específicos."
+        next: "2_execucao"
+      REJEITAR:
+        description: "Rejeitar achados (com justificativa documentada)."
+        next: "end_rejeitado"
+
+  end_success:
+    type: "terminal"
+    description: >
+      Auditoria concluída. Relatório aceito. Plano de ação distribuído
+      aos responsáveis. Acompanhamento de implementação pelo @case-manager.
+
+  end_rejeitado:
+    type: "terminal"
+    description: >
+      Achados rejeitados pelo contador com justificativa documentada.
+      Registrar justificativa para histórico.
+
+error_handlers:
+  error_planejamento:
+    action: notify
+    target: "@auditoria"
+    message: "Escopo ou dados insuficientes para planejamento. Definir com o contador."
+    retry: true
+
+  error_execucao:
+    action: escalate
+    target: "human"
+    message: "Problema na execução da auditoria. Acesso a dados ou cooperação insuficiente."
+
+  error_relatorio:
+    action: notify
+    target: "@auditoria"
+    message: "Relatório incompleto ou com fundamentação insuficiente. Complementar."
+    retry: true
+
+state:
+  persistence: ".ai/workflow-state/"
+  format: yaml
+  autoResume: true
+  tracking:
+    - auditId: "AUDIT-{ANO}-{SEQ}"
+    - escopo: "contabil|fiscal|trabalhista|compliance"
+    - periodo: "MM/AAAA a MM/AAAA"
+    - startDate: "timestamp"
+    - currentPhase: "phase_id"
+    - totalAchados: 0
+    - achadosCriticos: 0
+    - achadosAltos: 0
+    - decisions: []
+    - completedPhases: []

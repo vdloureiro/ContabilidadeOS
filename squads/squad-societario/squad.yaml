@@ -1,0 +1,41 @@
+name: "squad-societario"
+version: 1.0.0
+description: "Squad especializado em Societário — abertura, alteração, baixa de empresas"
+author: "ContabilidadeOS"
+license: MIT
+
+aios:
+  minVersion: "1.0.0"
+  type: squad
+  domain: accounting
+
+jurisdiction:
+  country: "BR"
+  areas:
+    - societario
+    - abertura
+    - cnpj
+    - junta-comercial
+    - redesim
+
+components:
+  agents:
+    - agents/societario.md
+    - agents/researcher.md
+    - agents/reviewer.md
+  tasks:
+    - tasks/*.md
+  workflows:
+    - workflows/*.yaml
+  templates:
+    - templates/*.md
+  checklists:
+    - checklists/*.md
+
+dependencies: []
+
+keywords:
+  - contabilidade-os
+  - squad
+  - societario
+  - cnpj

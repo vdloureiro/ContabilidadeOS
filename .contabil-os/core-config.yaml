@@ -1,0 +1,113 @@
+# ─────────────────────────────────────────────────────────────────────
+# ContabilidadeOS Core Configuration
+# This file is generated during installation and tracks project state
+# ─────────────────────────────────────────────────────────────────────
+
+project:
+  type: NEW_CONTABILIDADE_OS
+  installedAt: "2026-03-28T00:00:00Z"
+  version: "1.0.0"
+
+userProfile: advanced
+
+# ─── Documentation Paths ─────────────────────────────────────────────
+
+docs:
+  constitution: ".contabil-os/constitution.md"
+  userGuide: ".contabil-os/user-guide.md"
+  clientTemplate: "docs/clients"
+
+# ─── Always-Load Files ───────────────────────────────────────────────
+# These files are loaded into agent context on every activation
+
+alwaysLoad:
+  - path: ".contabil-os/constitution.md"
+    description: "Princípios governantes do sistema"
+  - path: ".contabil-os/core-config.yaml"
+    description: "Configuração do projeto"
+
+# ─── Command Prefix ──────────────────────────────────────────────────
+
+slashPrefix: "CONTABIL"
+
+# ─── Jurisdição Padrão ───────────────────────────────────────────────
+
+jurisdiction:
+  country: "BR"
+  defaultState: null  # Definido em project-config.yaml
+  language: "pt-BR"
+  taxSystem: "federal-estadual-municipal"
+
+# ─── Órgãos Fiscalizadores ─────────────────────────────────────────
+
+authorities:
+  federal:
+    - RFB  # Receita Federal do Brasil
+    - CFC  # Conselho Federal de Contabilidade
+    - PGFN # Procuradoria-Geral da Fazenda Nacional
+  estadual: []  # SEFAZ do estado — Definido em project-config.yaml
+  municipal: [] # Secretaria de Finanças — Definido em project-config.yaml
+
+# ─── Prazos Configuration ────────────────────────────────────────────
+
+deadlines:
+  alertThresholds:
+    critical: 24    # horas antes do vencimento
+    warning: 72     # horas antes do vencimento (3 dias)
+    info: 120       # horas antes do vencimento (5 dias)
+  workingDays:
+    enabled: true
+    startHour: 8
+    endHour: 18
+  holidays:
+    source: "auto"
+    customHolidays: []
+
+# ─── Agent Activation ────────────────────────────────────────────────
+
+activation:
+  greeting: "full"  # full, minimal, silent
+  pipeline: "unified-activation-pipeline"
+  requireConstitutionRead: true
+  haltAfterGreeting: true
+
+# ─── Client Management ───────────────────────────────────────────────
+
+clientManagement:
+  numbering:
+    format: "CLI-{YEAR}-{SEQ}"
+    example: "CLI-2026-001"
+  status:
+    - intake           # Cadastro inicial
+    - analysis         # Análise de enquadramento
+    - onboarding       # Integração
+    - active           # Ativo — operação mensal
+    - closing_monthly  # Fechamento mensal
+    - closing_annual   # Fechamento anual
+    - declaration      # Declarações e obrigações
+    - review           # Em revisão
+    - delivered        # Entregue
+    - suspended        # Suspenso
+    - closed           # Encerrado
+    - archived         # Arquivado
+  isolation:
+    enabled: true
+    enforceOnActivation: true
+
+# ─── Logging ──────────────────────────────────────────────────────────
+
+logging:
+  debugLog: ".ai/debug-log.md"
+  level: "info"
+  sensitiveDataPolicy: "never"  # NUNCA logar dados fiscais de cliente
+  auditTrail:
+    enabled: true
+    path: ".ai/audit-trail.md"
+    events:
+      - agent_activation
+      - client_access
+      - document_generated
+      - deadline_alert
+      - delegation
+      - quality_gate_result
+      - obligation_transmitted

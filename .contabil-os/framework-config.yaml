@@ -1,0 +1,290 @@
+# ─────────────────────────────────────────────────────────────────────
+# ContabilidadeOS Framework Configuration (Level 1 — Read-Only)
+# Override values in project-config.yaml or local-config.yaml
+# ─────────────────────────────────────────────────────────────────────
+
+metadata:
+  name: "ContabilidadeOS"
+  version: "1.0.0"
+  description: "AI-Orchestrated System for Accounting Practice"
+  license: "MIT"
+  minNodeVersion: "18.0.0"
+
+# ─── Resource Locations ──────────────────────────────────────────────
+
+paths:
+  agents: ".contabil-os/accounting-practice/agents"
+  agentTeams: ".contabil-os/accounting-practice/agent-teams"
+  tasks: ".contabil-os/accounting-practice/tasks"
+  templates: ".contabil-os/accounting-practice/templates"
+  workflows: ".contabil-os/accounting-practice/workflows"
+  checklists: ".contabil-os/accounting-practice/checklists"
+  elicitation: ".contabil-os/elicitation"
+  hooks: ".contabil-os/hooks"
+  schemas: ".contabil-os/schemas"
+  data: ".contabil-os/data"
+  scripts: ".contabil-os/scripts"
+  utils: ".contabil-os/utils"
+  clients: "docs/clients"
+  knowledgeBase: "docs/knowledge-base"
+
+# ─── Agent Registry ──────────────────────────────────────────────────
+
+agents:
+  available:
+    # Core
+    - id: intake
+      name: "Dra. Acolhida"
+      title: "Recepcionista Contábil"
+      icon: "📋"
+      file: "intake.md"
+
+    - id: strategist
+      name: "Dr. Planejador"
+      title: "Estrategista Tributário"
+      icon: "🎯"
+      file: "strategist.md"
+
+    - id: researcher
+      name: "Dra. Norma"
+      title: "Pesquisadora Contábil & Fiscal"
+      icon: "🔍"
+      file: "researcher.md"
+
+    - id: verificador
+      name: "Dr. Conferente"
+      title: "Verificador de Conformidade"
+      icon: "🔎"
+      file: "verificador.md"
+
+    - id: reviewer
+      name: "Dr. Revisor"
+      title: "Revisor Contábil & Quality Gate"
+      icon: "✅"
+      file: "reviewer.md"
+
+    - id: case-manager
+      name: "Dra. Gestora"
+      title: "Gestora de Obrigações"
+      icon: "📊"
+      file: "case-manager.md"
+
+    # Especialistas
+    - id: escrituracao
+      name: "Dr. Lançamento"
+      title: "Especialista em Escrituração Contábil"
+      icon: "📒"
+      file: "escrituracao.md"
+
+    - id: fiscal
+      name: "Dra. Fiscal"
+      title: "Especialista em Escrita Fiscal"
+      icon: "🧾"
+      file: "fiscal.md"
+
+    - id: tributario
+      name: "Dr. Tributo"
+      title: "Especialista em Planejamento Tributário"
+      icon: "💰"
+      file: "tributario.md"
+
+    - id: folha
+      name: "Dra. Pessoal"
+      title: "Especialista em Departamento Pessoal"
+      icon: "👷"
+      file: "folha.md"
+
+    - id: sped
+      name: "Dr. Digital"
+      title: "Especialista SPED & Obrigações Digitais"
+      icon: "💻"
+      file: "sped.md"
+
+    - id: simples
+      name: "Dra. Simplifica"
+      title: "Especialista em Simples Nacional"
+      icon: "🟢"
+      file: "simples.md"
+
+    - id: lucro-real
+      name: "Dr. Apuração"
+      title: "Especialista em Lucro Real"
+      icon: "🔴"
+      file: "lucro-real.md"
+
+    - id: lucro-presumido
+      name: "Dra. Presunção"
+      title: "Especialista em Lucro Presumido"
+      icon: "🟡"
+      file: "lucro-presumido.md"
+
+    - id: auditoria
+      name: "Dr. Auditor"
+      title: "Auditor Contábil Interno"
+      icon: "🔍"
+      file: "auditoria.md"
+
+    - id: societario
+      name: "Dra. Empresa"
+      title: "Especialista Societário"
+      icon: "🏢"
+      file: "societario.md"
+
+    - id: internacional
+      name: "Dr. Global"
+      title: "Especialista em Contabilidade Internacional"
+      icon: "🌐"
+      file: "internacional.md"
+
+    - id: rural
+      name: "Dra. Campo"
+      title: "Especialista em Contabilidade Rural"
+      icon: "🌾"
+      file: "rural.md"
+
+    - id: publica
+      name: "Dr. Público"
+      title: "Especialista em Contabilidade Pública"
+      icon: "🏛️"
+      file: "publica.md"
+
+    - id: terceiro-setor
+      name: "Dra. Social"
+      title: "Especialista em Terceiro Setor"
+      icon: "🤝"
+      file: "terceiro-setor.md"
+
+# ─── Tool Registry ───────────────────────────────────────────────────
+
+tools:
+  contabil:
+    - id: consulta-legislacao
+      description: "Consulta legislação tributária e contábil vigente"
+      sources: ["planalto.gov.br", "normas.receita.fazenda.gov.br", "cfc.org.br"]
+
+    - id: consulta-cnpj
+      description: "Consulta dados empresariais via CNPJ na Receita Federal"
+      source: "Receita Federal"
+
+    - id: consulta-simples
+      description: "Consulta optante pelo Simples Nacional"
+      source: "Portal do Simples Nacional"
+
+    - id: calculadora-impostos
+      description: "Calcula impostos por regime tributário (Simples, LP, LR)"
+
+    - id: calculadora-folha
+      description: "Calcula folha de pagamento, encargos e provisões"
+
+    - id: calculadora-rescisao
+      description: "Calcula verbas rescisórias e multas"
+
+    - id: calculadora-prazos
+      description: "Calcula prazos de obrigações acessórias considerando feriados"
+
+    - id: consulta-certidoes
+      description: "Consulta certidões negativas de débitos"
+      types: ["federal", "estadual", "municipal", "FGTS", "trabalhista"]
+
+    - id: consulta-ecac
+      description: "Consulta situação fiscal no e-CAC"
+      source: "Receita Federal"
+
+    - id: diario-oficial
+      description: "Busca publicações no Diário Oficial"
+      sources: ["DOU", "DOE", "DOM"]
+
+  productivity:
+    - id: gerador-documentos
+      description: "Gera documentos contábeis a partir de templates"
+
+    - id: gerador-guias
+      description: "Gera guias de recolhimento (DARF, DAS, GPS, DARE)"
+
+    - id: validador-sped
+      description: "Valida arquivos SPED antes da transmissão"
+
+# ─── Quality Gates ───────────────────────────────────────────────────
+
+qualityGates:
+  fundamentacao:
+    severity: BLOCK
+    task: "revisao/revisar-fundamentacao.md"
+    description: "Verifica se toda afirmação contábil/fiscal tem base normativa"
+
+  conformidadeCFC:
+    severity: BLOCK
+    task: "revisao/revisar-conformidade-cfc.md"
+    description: "Verifica conformidade com NBC e Código de Ética do CFC"
+
+  prazos:
+    severity: BLOCK
+    task: "gestao/controle-prazos.md"
+    description: "Verifica prazos de obrigações acessórias"
+
+  calculos:
+    severity: BLOCK
+    task: "revisao/revisar-calculos.md"
+    agent: "@verificador"
+    description: "Confere TODOS os cálculos de impostos e contribuições"
+
+  aliquotas:
+    severity: BLOCK
+    task: "revisao/verificar-aliquotas.md"
+    agent: "@verificador"
+    description: "Verifica alíquotas e bases de cálculo aplicadas"
+
+  regime:
+    severity: BLOCK
+    task: "revisao/verificar-regime.md"
+    agent: "@verificador"
+    description: "Verifica regime tributário correto do contribuinte"
+
+  consistencia:
+    severity: WARN
+    task: "revisao/revisar-consistencia.md"
+    description: "Verifica consistência dos lançamentos e conciliações"
+
+  formatacao:
+    severity: INFO
+    task: "revisao/revisar-formatacao.md"
+    description: "Verifica formatação conforme padrões CFC"
+
+# ─── IDE Sync ────────────────────────────────────────────────────────
+
+ideSync:
+  source: ".contabil-os/accounting-practice/agents"
+  targets:
+    claude-code:
+      path: ".claude/commands/ContabilidadeOS/agents"
+      format: "full-markdown-yaml"
+    cursor:
+      path: ".cursor/rules/agents"
+      format: "condensed-rules"
+    codex:
+      path: ".codex/agents"
+      format: "full-markdown-yaml"
+    gemini:
+      path: ".gemini/rules/ContabilidadeOS/agents"
+      format: "full-markdown-yaml"
+
+  validation:
+    strict: true
+    failOnDrift: true
+    failOnOrphaned: false
+
+# ─── Performance ─────────────────────────────────────────────────────
+
+performance:
+  lazyLoading:
+    enabled: true
+    heavySections:
+      - knowledgeBase
+      - tabelaImpostos
+  cache:
+    legislacao:
+      ttlSeconds: 86400  # 24h — legislação muda pouco
+    aliquotas:
+      ttlSeconds: 3600   # 1h — alíquotas podem mudar
+    prazos:
+      ttlSeconds: 60     # 1min — prazos são críticos

@@ -1,0 +1,17 @@
+bundle:
+  name: "Equipe Fiscal"
+  icon: "🧾"
+  description: "Escrituração fiscal, apuração de impostos e fechamento"
+
+agents:
+  - intake
+  - fiscal
+  - tributario
+  - sped
+  - verificador
+  - reviewer
+  - case-manager
+
+workflows:
+  - monthly-closing-cycle.yaml
+  - annual-closing-cycle.yaml

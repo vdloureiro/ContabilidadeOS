@@ -1,0 +1,287 @@
+workflow:
+  id: monthly-closing-cycle
+  name: "Ciclo de Fechamento Mensal"
+  version: "1.0.0"
+  orchestrator: "@case-manager"
+  description: >
+    Workflow completo do fechamento contábil e fiscal mensal.
+    Desde a coleta de documentos até a transmissão das obrigações
+    acessórias, passando por escrituração contábil, escrituração fiscal,
+    apuração de impostos, verificação, revisão e aprovação do contador.
+
+triggers:
+  - type: scheduled
+    description: "Início do mês seguinte ao período de competência"
+    schedule: "dia 01 de cada mês"
+  - type: manual
+    description: "Cliente entrega documentos do mês anterior"
+
+config:
+  timeouts:
+    1_coleta_documentos: "5d"
+    2_conciliacao_bancaria: "3d"
+    3_escrituracao_contabil: "5d"
+    4_escrituracao_fiscal: "5d"
+    5_apuracao_impostos: "3d"
+    6_verificacao: "2d"
+    7_revisao: "2d"
+    8_checkpoint_contador: "2d"
+    9_transmissao_obrigacoes: "3d"
+  checkpoints:
+    requireHumanDecision: true
+    decisionPoints:
+      - phase: "8_checkpoint_contador"
+        options: ["APROVAR", "AJUSTAR"]
+  deadlines:
+    das_simples: "dia 20"
+    darf_pis_cofins: "dia 25"
+    darf_irpj_csll: "ultimo dia util"
+    fgts: "dia 07"
+    inss_dctfweb: "dia 20"
+    efd_contribuicoes: "dia 15"
+    efd_icms_ipi: "dia 15"
+
+phases:
+  1_coleta_documentos:
+    agent: "@intake"
+    task: "tasks/intake/coleta-documentos.md"
+    description: >
+      Coletar documentos do mês: extratos bancários, notas fiscais
+      de entrada e saída, comprovantes de pagamento, informações
+      variáveis da folha de pagamento e demais documentos.
+    inputs:
+      - "Documentos mensais do cliente"
+      - "Checklist de documentos por regime"
+    outputs:
+      - "Dossiê mensal organizado"
+      - "Lista de pendências documentais"
+    success: "2_conciliacao_bancaria"
+    failure: "error_documentos_faltantes"
+
+  2_conciliacao_bancaria:
+    agent: "@escrituracao"
+    task: "tasks/escrituracao/conciliacao-bancaria.md"
+    description: >
+      Realizar conciliação bancária de todas as contas do cliente,
+      confrontando registros contábeis com extratos bancários e
+      resolvendo divergências.
+    inputs:
+      - "Extratos bancários do mês"
+      - "Razão contábil de bancos"
+    outputs:
+      - "Relatório de conciliação por conta"
+      - "Lista de ajustes realizados"
+      - "Saldos conciliados"
+    success: "3_escrituracao_contabil"
+    failure: "error_conciliacao"
+
+  3_escrituracao_contabil:
+    agent: "@escrituracao"
+    task: "tasks/escrituracao/escrituracao-contabil.md"
+    description: >
+      Escriturar todos os fatos contábeis do mês: classificar,
+      lançar no diário, razão, gerar balancete de verificação
+      e realizar lançamentos de ajuste.
+    inputs:
+      - "Documentos classificados"
+      - "Conciliação bancária concluída"
+    outputs:
+      - "Livro Diário do mês"
+      - "Livro Razão atualizado"
+      - "Balancete de Verificação"
+    success: "4_escrituracao_fiscal"
+    failure: "error_escrituracao"
+
+  4_escrituracao_fiscal:
+    agent: "@fiscal"
+    task: "tasks/escrituracao/escrituracao-fiscal.md"
+    description: >
+      Escriturar todas as operações fiscais do mês: notas fiscais
+      de entrada e saída, livros de ICMS, IPI, ISS, PIS e COFINS.
+    inputs:
+      - "Notas fiscais do mês (entrada e saída)"
+      - "Regime tributário do cliente"
+    outputs:
+      - "Livros fiscais escriturados"
+      - "Apuração de PIS/COFINS"
+      - "Mapa de créditos fiscais"
+    success: "5_apuracao_impostos"
+    failure: "error_escrituracao_fiscal"
+
+  5_apuracao_impostos:
+    agent: "@fiscal"
+    task: "tasks/escrituracao/apuracao-impostos.md"
+    description: >
+      Calcular todos os tributos devidos no período: IRPJ, CSLL,
+      PIS, COFINS, ICMS, ISS, INSS patronal, FGTS, IRRF.
+      Gerar guias de recolhimento.
+    inputs:
+      - "Escrituração fiscal concluída"
+      - "Escrituração contábil concluída"
+      - "Regime tributário"
+    outputs:
+      - "Mapa de apuração de impostos"
+      - "Guias de recolhimento (DAS, DARF, GARE, GPS, GRF)"
+      - "Memória de cálculo"
+    success: "6_verificacao"
+    failure: "error_apuracao"
+
+  6_verificacao:
+    agent: "@verificador"
+    tasks:
+      - "tasks/revisao/revisar-calculos.md"
+      - "tasks/revisao/verificar-aliquotas.md"
+      - "tasks/revisao/verificar-regime.md"
+    description: >
+      Verificar exatidão de todos os cálculos tributários, alíquotas
+      aplicadas e regime tributário utilizado. Quality gate BLOCK:
+      erros impedem prosseguimento.
+    inputs:
+      - "Mapa de apuração com memória de cálculo"
+      - "Guias geradas"
+      - "Ficha do cliente (regime tributário)"
+    outputs:
+      - "Relatório de verificação de cálculos"
+      - "Relatório de verificação de alíquotas"
+      - "Relatório de verificação de regime"
+      - "Status: APROVADO / REPROVADO"
+    success: "7_revisao"
+    failure: "error_verificacao_reprovada"
+
+  7_revisao:
+    agent: "@reviewer"
+    tasks:
+      - "tasks/revisao/revisar-fundamentacao.md"
+      - "tasks/revisao/revisar-conformidade-cfc.md"
+      - "tasks/revisao/revisar-consistencia.md"
+    description: >
+      Revisar fundamentação normativa, conformidade com CFC/NBC
+      e consistência contábil geral. Quality gate final antes
+      da aprovação humana.
+    inputs:
+      - "Escrituração completa"
+      - "Relatórios de verificação (aprovados)"
+    outputs:
+      - "Relatório de conformidade"
+      - "Relatório de consistência"
+      - "Status: APROVADO / APROVADO COM RESSALVAS / REPROVADO"
+    routing:
+      APROVADO: "8_checkpoint_contador"
+      APROVADO_COM_RESSALVAS: "8_checkpoint_contador"
+      REPROVADO: "correction_loop"
+    success: "8_checkpoint_contador"
+    failure: "correction_loop"
+
+  correction_loop:
+    agent: "@escrituracao/@fiscal"
+    description: >
+      Corrigir os problemas identificados pela revisão e resubmeter
+      para verificação.
+    inputs:
+      - "Lista de correções necessárias"
+    outputs:
+      - "Escrituração/apuração corrigida"
+    success: "6_verificacao"
+    max_retries: 3
+    failure: "error_correcao_excedida"
+
+  8_checkpoint_contador:
+    agent: "human"
+    type: "decision"
+    description: >
+      O contador responsável revisa o fechamento mensal completo,
+      analisa os relatórios de verificação e revisão, e aprova
+      ou solicita ajustes antes da transmissão.
+    inputs:
+      - "Balancete de verificação"
+      - "Mapa de apuração de impostos"
+      - "Guias de recolhimento"
+      - "Relatórios de verificação e revisão"
+    decisions:
+      APROVAR:
+        description: "Fechamento aprovado. Transmitir obrigações."
+        next: "9_transmissao_obrigacoes"
+      AJUSTAR:
+        description: "Solicitar ajustes pontuais antes da transmissão."
+        next: "correction_loop"
+
+  9_transmissao_obrigacoes:
+    agent: "@sped/@case-manager"
+    tasks:
+      - "tasks/sped/gerar-efd-contribuicoes.md"
+      - "tasks/sped/gerar-efd-icms-ipi.md"
+    description: >
+      Transmitir todas as obrigações acessórias do mês e entregar
+      guias de recolhimento ao cliente para pagamento.
+    inputs:
+      - "Escrituração aprovada"
+      - "Guias de recolhimento"
+    outputs:
+      - "EFD-Contribuições transmitida"
+      - "EFD ICMS/IPI transmitida (se aplicável)"
+      - "Guias entregues ao cliente"
+      - "Recibos de transmissão"
+    success: "end_success"
+    failure: "error_transmissao"
+
+  end_success:
+    type: "terminal"
+    description: "Fechamento mensal concluído. Obrigações transmitidas."
+
+error_handlers:
+  error_documentos_faltantes:
+    action: notify
+    target: "@intake"
+    message: "Documentos do mês incompletos. Enviar checklist de pendências ao cliente."
+    retry: true
+    timeout: "3d"
+
+  error_conciliacao:
+    action: notify
+    target: "@escrituracao"
+    message: "Divergência na conciliação bancária. Solicitar esclarecimento ao cliente."
+    retry: true
+
+  error_escrituracao:
+    action: escalate
+    target: "human"
+    message: "Erro na escrituração contábil. Verificar classificação e lançamentos."
+
+  error_escrituracao_fiscal:
+    action: escalate
+    target: "human"
+    message: "Erro na escrituração fiscal. Verificar CFOP, CST e alíquotas."
+
+  error_apuracao:
+    action: escalate
+    target: "human"
+    message: "Erro na apuração de impostos. Verificar cálculos e bases."
+
+  error_verificacao_reprovada:
+    action: notify
+    target: "@fiscal/@escrituracao"
+    message: "Verificação reprovada. Corrigir erros identificados e resubmeter."
+    next: "correction_loop"
+
+  error_correcao_excedida:
+    action: escalate
+    target: "human"
+    message: "Máximo de tentativas de correção excedido. Intervenção humana necessária."
+
+  error_transmissao:
+    action: escalate
+    target: "human"
+    message: "Erro na transmissão de obrigações. Verificar certificado digital e conectividade."
+
+state:
+  persistence: ".ai/workflow-state/"
+  format: yaml
+  autoResume: true
+  tracking:
+    - clientId: "CLIENT-{ANO}-{SEQ}"
+    - competencia: "MM/AAAA"
+    - startDate: "timestamp"
+    - currentPhase: "phase_id"
+    - decisions: []
+    - completedPhases: []
+    - transmissoes: []

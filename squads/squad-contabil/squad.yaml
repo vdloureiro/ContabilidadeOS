@@ -1,0 +1,42 @@
+name: "squad-contabil"
+version: 1.0.0
+description: "Squad especializado em Escrituração Contábil — plano de contas, razão, diário, balancete, demonstrações"
+author: "ContabilidadeOS"
+license: MIT
+
+aios:
+  minVersion: "1.0.0"
+  type: squad
+  domain: accounting
+
+jurisdiction:
+  country: "BR"
+  areas:
+    - escrituracao
+    - balanco
+    - dre
+    - conciliacao
+    - plano-contas
+
+components:
+  agents:
+    - agents/escrituracao.md
+    - agents/researcher.md
+    - agents/reviewer.md
+  tasks:
+    - tasks/*.md
+  workflows:
+    - workflows/*.yaml
+  templates:
+    - templates/*.md
+  checklists:
+    - checklists/*.md
+
+dependencies: []
+
+keywords:
+  - contabilidade-os
+  - squad
+  - contabil
+  - escrituracao
+  - balanco
