@@ -1,0 +1,21 @@
+bundle:
+  name: "Equipe de Holding e Planejamento Patrimonial"
+  icon: "🏛️"
+  description: "Estruturação de holdings, planejamento sucessório e proteção patrimonial"
+
+agents:
+  - intake
+  - holding
+  - societario
+  - tributario
+  - strategist
+  - researcher
+  - escrituracao
+  - lucro-presumido
+  - verificador
+  - reviewer
+  - case-manager
+
+workflows:
+  - holding-structuring-cycle.yaml
+  - client-intake-cycle.yaml

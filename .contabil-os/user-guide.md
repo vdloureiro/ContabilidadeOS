@@ -26,6 +26,7 @@ Cada agente é ativado com o prefixo `@`:
 @verificador     → Verificação de conformidade
 @reviewer        → Revisão de qualidade
 @case-manager    → Gestão de prazos e obrigações
+@holding         → Holdings e planejamento patrimonial/sucessório
 ```
 
 ### 2. Use comandos
@@ -89,6 +90,7 @@ O fluxo recomendado para um cliente novo é:
 | Dra. Campo | `@rural` | Rural | `*lcdpr`, `*funrural`, `*ativo-biologico` |
 | Dr. Público | `@publica` | Pública | `*orcamento`, `*empenho`, `*lrf` |
 | Dra. Social | `@terceiro-setor` | 3° Setor | `*escriturar-ong`, `*cebas`, `*prestacao-contas` |
+| Dr. Patrimônio | `@holding` | Holdings | `*estruturar`, `*sucessao`, `*integralizar`, `*simular` |
 
 ---
 
@@ -102,6 +104,7 @@ O fluxo recomendado para um cliente novo é:
 | `team-sped` | Equipe SPED | Obrigações digitais |
 | `team-auditoria` | Equipe auditoria | Revisão interna |
 | `team-consultivo` | Equipe consultiva | Planejamento tributário |
+| `team-holding` | Equipe holding | Planejamento patrimonial e sucessório |
 
 ---
 
@@ -114,6 +117,7 @@ O fluxo recomendado para um cliente novo é:
 | `annual-closing-cycle` | Fechamento → Demonstrações → SPED → Revisão → Transmissão |
 | `payroll-cycle` | Coleta → Processamento → Encargos → eSocial → Revisão |
 | `audit-cycle` | Planejamento → Execução → Relatório → Revisão |
+| `holding-structuring-cycle` | Diagnóstico → Simulação → Estruturação → Constituição → Integralização |
 
 ---
 

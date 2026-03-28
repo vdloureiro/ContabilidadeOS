@@ -26,6 +26,7 @@ agents:
   - rural
   - publica
   - terceiro-setor
+  - holding
 
 workflows:
   - client-intake-cycle.yaml
@@ -33,3 +34,4 @@ workflows:
   - annual-closing-cycle.yaml
   - payroll-cycle.yaml
   - audit-cycle.yaml
+  - holding-structuring-cycle.yaml

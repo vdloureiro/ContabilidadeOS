@@ -1,0 +1,54 @@
+name: "squad-holding"
+version: 1.0.0
+description: "Squad especializado em Holdings — patrimonial, familiar, mista, planejamento sucessório"
+author: "ContabilidadeOS"
+license: MIT
+
+aios:
+  minVersion: "1.0.0"
+  type: squad
+  domain: accounting
+
+jurisdiction:
+  country: "BR"
+  areas:
+    - holding
+    - patrimonial
+    - sucessorio
+    - itcmd
+    - itbi
+    - integralizacao
+    - blindagem
+
+components:
+  agents:
+    - agents/holding.md
+    - agents/societario.md
+    - agents/tributario.md
+    - agents/strategist.md
+    - agents/researcher.md
+    - agents/verificador.md
+    - agents/reviewer.md
+  tasks:
+    - tasks/holding/*.md
+    - tasks/revisao/*.md
+  workflows:
+    - workflows/holding-structuring-cycle.yaml
+  templates:
+    - templates/holding/*.md
+  checklists:
+    - checklists/holding-checklist.md
+
+dependencies:
+  - squad-societario
+  - squad-tributario
+
+keywords:
+  - contabilidade-os
+  - squad
+  - holding
+  - patrimonial
+  - familiar
+  - sucessorio
+  - itcmd
+  - itbi

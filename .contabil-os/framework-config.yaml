@@ -154,6 +154,12 @@ agents:
       icon: "🤝"
       file: "terceiro-setor.md"
 
+    - id: holding
+      name: "Dr. Patrimônio"
+      title: "Especialista em Holdings e Planejamento Patrimonial"
+      icon: "🏛️"
+      file: "holding.md"
+
 # ─── Tool Registry ───────────────────────────────────────────────────
 
 tools:

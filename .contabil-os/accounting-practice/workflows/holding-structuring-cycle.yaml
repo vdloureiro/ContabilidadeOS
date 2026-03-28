@@ -1,0 +1,325 @@
+workflow:
+  id: holding-structuring-cycle
+  name: "Ciclo de Estruturação de Holding"
+  version: "1.0.0"
+  orchestrator: "@case-manager"
+  description: >
+    Workflow completo de estruturação de holding patrimonial, familiar
+    ou mista. Desde o diagnóstico patrimonial e simulação tributária
+    até a constituição formal, integralização de bens, doação de quotas
+    e configuração das obrigações acessórias.
+
+triggers:
+  - type: manual
+    description: "Cliente solicita estruturação de holding"
+  - type: manual
+    description: "Planejamento tributário recomenda constituição de holding"
+  - type: manual
+    description: "Planejamento sucessório requer holding familiar"
+
+config:
+  timeouts:
+    1_diagnostico: "10d"
+    2_simulacao: "5d"
+    3_estruturacao: "10d"
+    4_verificacao: "3d"
+    5_revisao: "3d"
+    6_checkpoint_contador: "5d"
+    7_constituicao: "15d"
+    8_integralizacao: "30d"
+    9_sucessao: "15d"
+    10_configuracao: "5d"
+  checkpoints:
+    requireHumanDecision: true
+    decisionPoints:
+      - phase: "6_checkpoint_contador"
+        options: ["APROVAR", "AJUSTAR", "REJEITAR"]
+
+phases:
+  1_diagnostico:
+    agent: "@holding"
+    task: "tasks/holding/estruturar-holding.md"
+    description: >
+      Realizar diagnóstico patrimonial completo: levantar todos os bens,
+      valores (IR e mercado), rendas, passivos, composição familiar,
+      regimes de bens e objetivos do cliente.
+    inputs:
+      - "Ficha do cliente preenchida"
+      - "Declaração de IR dos sócios (últimos 3 anos)"
+      - "Informações familiares detalhadas"
+      - "Documentos de propriedade dos bens"
+    outputs:
+      - "Mapa patrimonial completo"
+      - "Composição familiar documentada"
+      - "Objetivos e expectativas registrados"
+    success: "2_simulacao"
+    failure: "error_diagnostico"
+
+  2_simulacao:
+    agent: "@holding"
+    description: >
+      Realizar simulação tributária comparativa completa: tributação
+      como pessoa física vs holding (Lucro Presumido e Lucro Real),
+      incluindo custos de constituição e manutenção, payback e
+      cenários de sucessão.
+    inputs:
+      - "Mapa patrimonial"
+      - "Rendas mensais dos bens"
+      - "Tabelas de IRPF, IRPJ, CSLL, PIS, COFINS vigentes"
+      - "Alíquota ITCMD do estado"
+      - "Legislação municipal de ITBI"
+    outputs:
+      - "Simulação tributária PF vs Holding (LP e LR)"
+      - "Análise de ITBI (imunidade ou incidência)"
+      - "Cálculo de ITCMD para doação de quotas"
+      - "Análise de payback"
+      - "Parecer de viabilidade com recomendação"
+    success: "3_estruturacao"
+    failure: "error_simulacao"
+
+  3_estruturacao:
+    agent: "@holding"
+    description: >
+      Definir a estrutura societária da holding: tipo (patrimonial,
+      familiar, mista), composição societária, contrato social com
+      cláusulas protetivas, acordo de sócios e plano de integralização.
+    inputs:
+      - "Simulação tributária aprovada"
+      - "Composição familiar"
+      - "Lista de bens a integralizar"
+    outputs:
+      - "Minuta de contrato social"
+      - "Minuta de acordo de sócios/quotistas"
+      - "Plano de integralização de bens"
+      - "Plano de doação de quotas (se aplicável)"
+      - "Cronograma de implementação"
+    success: "4_verificacao"
+    failure: "error_estruturacao"
+
+  4_verificacao:
+    agent: "@verificador"
+    tasks:
+      - "tasks/revisao/revisar-calculos.md"
+      - "tasks/revisao/verificar-aliquotas.md"
+    description: >
+      Verificar todos os cálculos da simulação tributária: alíquotas
+      de IRPJ, CSLL, PIS, COFINS, IRPF, ITCMD, ITBI, ganho de capital.
+      Conferir legislação estadual de ITCMD e municipal de ITBI aplicadas.
+    inputs:
+      - "Simulação tributária completa"
+      - "Cálculos de ITCMD e ITBI"
+      - "Legislação estadual e municipal aplicável"
+    outputs:
+      - "Relatório de verificação de cálculos"
+      - "Relatório de verificação de alíquotas"
+      - "Status: APROVADO / REPROVADO"
+    success: "5_revisao"
+    failure: "error_verificacao"
+
+  5_revisao:
+    agent: "@reviewer"
+    tasks:
+      - "tasks/revisao/revisar-fundamentacao.md"
+      - "tasks/revisao/revisar-conformidade-cfc.md"
+      - "tasks/revisao/revisar-consistencia.md"
+    description: >
+      Revisar o parecer de holding: fundamentação normativa, conformidade
+      com NBC/CFC, consistência das simulações, cláusulas do contrato
+      social e acordo de sócios, e adequação das recomendações.
+    inputs:
+      - "Parecer de holding completo"
+      - "Minutas de contrato social e acordo de sócios"
+      - "Relatórios de verificação aprovados"
+    outputs:
+      - "Relatório de revisão"
+      - "Status: APROVADO / APROVADO COM RESSALVAS / REPROVADO"
+    routing:
+      APROVADO: "6_checkpoint_contador"
+      APROVADO_COM_RESSALVAS: "6_checkpoint_contador"
+      REPROVADO: "correction_loop"
+    success: "6_checkpoint_contador"
+    failure: "correction_loop"
+
+  correction_loop:
+    agent: "@holding"
+    description: "Corrigir problemas identificados na verificação/revisão e resubmeter."
+    success: "4_verificacao"
+    max_retries: 3
+    failure: "error_correcao_excedida"
+
+  6_checkpoint_contador:
+    agent: "human"
+    type: "decision"
+    description: >
+      O contador responsável analisa o parecer de holding completo:
+      simulação tributária, estrutura societária, cláusulas protetivas,
+      plano de integralização e cronograma. Decisão final antes de
+      iniciar a constituição formal.
+    inputs:
+      - "Parecer de holding com simulação tributária"
+      - "Minuta de contrato social"
+      - "Minuta de acordo de sócios"
+      - "Relatórios de verificação e revisão"
+      - "Cronograma de implementação"
+    decisions:
+      APROVAR:
+        description: "Estrutura aprovada. Iniciar constituição da holding."
+        next: "7_constituicao"
+      AJUSTAR:
+        description: "Solicitar ajustes na estrutura antes da constituição."
+        next: "3_estruturacao"
+      REJEITAR:
+        description: "Holding não recomendada para este cliente. Documentar motivo."
+        next: "end_rejeitado"
+
+  7_constituicao:
+    agent: "@societario"
+    description: >
+      Constituir a holding formalmente: registro na Junta Comercial,
+      obtenção do CNPJ, inscrições estadual e municipal, emissão de
+      certificado digital e procurações.
+    inputs:
+      - "Contrato social aprovado"
+      - "Documentos dos sócios"
+    outputs:
+      - "CNPJ da holding obtido"
+      - "Contrato social registrado na Junta"
+      - "Inscrições estadual e municipal obtidas"
+      - "Certificado digital emitido"
+    success: "8_integralizacao"
+    failure: "error_constituicao"
+
+  8_integralizacao:
+    agent: "@holding"
+    task: "tasks/holding/integralizacao-bens.md"
+    description: >
+      Executar a integralização dos bens ao capital social: transferência
+      de imóveis no CRI, veículos no DETRAN, participações societárias
+      e investimentos financeiros. Verificar ITBI e formalizar em todos
+      os órgãos competentes.
+    inputs:
+      - "Holding constituída (CNPJ ativo)"
+      - "Lista de bens com valores de integralização"
+      - "Declaração de ITBI (imunidade)"
+    outputs:
+      - "Bens transferidos e registrados em nome da holding"
+      - "Matrículas atualizadas (imóveis)"
+      - "Contabilização da integralização"
+    success: "9_sucessao"
+    failure: "error_integralizacao"
+
+  9_sucessao:
+    agent: "@holding"
+    task: "tasks/holding/planejamento-sucessorio.md"
+    condition: "Se o objetivo inclui planejamento sucessório"
+    description: >
+      Executar o planejamento sucessório: doação de quotas com reserva
+      de usufruto, formalização das cláusulas protetivas, recolhimento
+      de ITCMD e atualização das declarações de IR de todos os envolvidos.
+    inputs:
+      - "Holding constituída e bens integralizados"
+      - "Plano de doação de quotas aprovado"
+      - "Legislação de ITCMD do estado"
+    outputs:
+      - "Doação de quotas formalizada"
+      - "ITCMD recolhido"
+      - "Acordo de sócios assinado"
+      - "DIRPFs atualizadas (doador e donatários)"
+    success: "10_configuracao"
+    failure: "error_sucessao"
+
+  10_configuracao:
+    agent: "@case-manager"
+    description: >
+      Configurar as obrigações acessórias da holding: escrituração
+      contábil, apuração fiscal, SPED, calendário de obrigações e
+      distribuir responsabilidades entre os agentes competentes.
+    inputs:
+      - "Holding constituída e operacional"
+      - "Regime tributário definido"
+    outputs:
+      - "Escrituração contábil configurada"
+      - "Apuração fiscal mensal configurada"
+      - "Calendário de obrigações definido"
+      - "Responsáveis designados"
+    success: "end_success"
+    failure: "error_configuracao"
+
+  end_success:
+    type: "terminal"
+    description: >
+      Holding estruturada, constituída, bens integralizados, sucessão
+      planejada (se aplicável) e obrigações acessórias configuradas.
+      Acompanhamento contínuo pelo @case-manager.
+
+  end_rejeitado:
+    type: "terminal"
+    description: >
+      Estruturação de holding não aprovada pelo contador. Motivo
+      documentado para histórico. Cliente orientado sobre alternativas.
+
+error_handlers:
+  error_diagnostico:
+    action: notify
+    target: "@holding"
+    message: "Informações insuficientes para diagnóstico. Solicitar dados faltantes ao cliente."
+    retry: true
+
+  error_simulacao:
+    action: notify
+    target: "@holding"
+    message: "Erro na simulação tributária. Verificar dados e alíquotas."
+    retry: true
+
+  error_estruturacao:
+    action: escalate
+    target: "human"
+    message: "Complexidade na estruturação. Necessária análise do contador."
+
+  error_verificacao:
+    action: notify
+    target: "@holding"
+    message: "Verificação reprovada. Corrigir cálculos identificados."
+    next: "correction_loop"
+
+  error_correcao_excedida:
+    action: escalate
+    target: "human"
+    message: "Máximo de correções excedido. Intervenção do contador necessária."
+
+  error_constituicao:
+    action: escalate
+    target: "human"
+    message: "Erro na constituição da holding. Verificar Junta Comercial e documentação."
+
+  error_integralizacao:
+    action: escalate
+    target: "human"
+    message: "Erro na integralização de bens. Verificar registros e ITBI."
+
+  error_sucessao:
+    action: escalate
+    target: "human"
+    message: "Erro no planejamento sucessório. Verificar ITCMD e documentação."
+
+  error_configuracao:
+    action: notify
+    target: "@case-manager"
+    message: "Erro na configuração de obrigações. Verificar regime tributário e prazos."
+    retry: true
+
+state:
+  persistence: ".ai/workflow-state/"
+  format: yaml
+  autoResume: true
+  tracking:
+    - holdingId: "HOLD-{ANO}-{SEQ}"
+    - clientId: "CLI-{ANO}-{SEQ}"
+    - tipoHolding: "patrimonial|familiar|mista|participacoes"
+    - regimeTributario: "lucro_presumido|lucro_real"
+    - startDate: "timestamp"
+    - currentPhase: "phase_id"
+    - patrimonioTotal: 0
+    - economiaAnualEstimada: 0
+    - decisions: []
+    - completedPhases: []

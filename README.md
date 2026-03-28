@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/Agentes-20-blue?style=for-the-badge" alt="20 Agentes" />
-  <img src="https://img.shields.io/badge/%C3%81reas-14-green?style=for-the-badge" alt="14 Áreas" />
-  <img src="https://img.shields.io/badge/Workflows-5-orange?style=for-the-badge" alt="5 Workflows" />
-  <img src="https://img.shields.io/badge/Tasks-30-red?style=for-the-badge" alt="30 Tasks" />
-  <img src="https://img.shields.io/badge/Templates-20-purple?style=for-the-badge" alt="20 Templates" />
+  <img src="https://img.shields.io/badge/Agentes-21-blue?style=for-the-badge" alt="21 Agentes" />
+  <img src="https://img.shields.io/badge/%C3%81reas-15-green?style=for-the-badge" alt="15 Áreas" />
+  <img src="https://img.shields.io/badge/Workflows-6-orange?style=for-the-badge" alt="6 Workflows" />
+  <img src="https://img.shields.io/badge/Tasks-33-red?style=for-the-badge" alt="33 Tasks" />
+  <img src="https://img.shields.io/badge/Templates-23-purple?style=for-the-badge" alt="23 Templates" />
   <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="MIT License" />
 </p>
 
@@ -11,7 +11,7 @@
 
 ### Framework Open-Source de Orquestração Multi-Agente para Contabilidade Brasileira
 
-> Transforme qualquer assistente de IA (Claude Code, Cursor, Codex, Gemini) em um **escritório de contabilidade virtual** com 20 agentes especializados cobrindo todas as áreas da contabilidade brasileira.
+> Transforme qualquer assistente de IA (Claude Code, Cursor, Codex, Gemini) em um **escritório de contabilidade virtual** com 21 agentes especializados cobrindo todas as áreas da contabilidade brasileira - incluindo **holdings, planejamento patrimonial e sucessório**.
 
 **Sem necessidade de programar.** O ContabilidadeOS funciona por comandos de texto simples dentro da sua IDE.
 
@@ -21,12 +21,13 @@
 
 | Problema | Solução |
 |----------|---------|
-| IA genérica erra alíquotas e prazos fiscais | **20 agentes treinados** em legislação brasileira com knowledge base embutida |
+| IA genérica erra alíquotas e prazos fiscais | **21 agentes treinados** em legislação brasileira com knowledge base embutida |
 | Sem controle de qualidade em outputs de IA | **Pipeline de 8 quality gates** com verificação de cálculos, alíquotas e conformidade CFC |
-| Cada estado/município tem legislação diferente | **Consciência estadual/municipal** integrada em cada agente |
-| Risco de erros em obrigações acessórias | **5 workflows completos** com checkpoints humanos obrigatórios |
+| Cada estado/município tem legislação diferente | **Consciência estadual/municipal** integrada — ICMS, ISS, ITCMD, ITBI |
+| Risco de erros em obrigações acessórias | **6 workflows completos** com checkpoints humanos obrigatórios |
 | IA inventa normas e artigos | **`@verificador`** audita cada citação normativa antes da entrega |
 | Contador precisa aprovar tudo | **Human-in-the-loop** em cada decisão crítica |
+| Planejamento patrimonial e sucessório é complexo | **`@holding`** especialista em holdings, ITCMD, ITBI, doação de quotas |
 
 ---
 
@@ -108,9 +109,23 @@ O ContabilidadeOS funciona como um **sistema operacional para contabilidade**. V
 5. @folha *gerar-dctfweb               → Transmitir DCTFWeb
 ```
 
+### Exemplo: Estruturação de Holding
+
+```
+1. @holding *diagnostico               → Levantar patrimônio e composição familiar
+2. @holding *simular                   → Comparar tributação PF vs Holding
+3. @holding *estruturar                → Definir tipo, contrato social, acordo de sócios
+4. @verificador *verificar-calculos    → Conferir ITBI, ITCMD, IR
+5. @reviewer *revisar                  → Revisar fundamentação e conformidade
+6. [Contador aprova estrutura]         → Human-in-the-loop obrigatório
+7. @societario *abrir-empresa          → Constituir holding na Junta
+8. @holding *integralizar              → Transferir bens ao capital social
+9. @holding *sucessao                  → Doar quotas com reserva de usufruto
+```
+
 ---
 
-## Os 20 Agentes
+## Os 21 Agentes
 
 ### Agentes Core (6)
 
@@ -125,7 +140,7 @@ Formam a espinha dorsal do sistema. Operam em qualquer fluxo.
 | `@reviewer` | Dr. Revisor | Quality gate final: conformidade CFC, consistência contábil, completude, formatação. | `*revisar` `*gate` `*checklist` |
 | `@case-manager` | Dra. Gestora | Controla prazos de **todas** as obrigações acessórias, distribui clientes, relatórios gerenciais. | `*prazos` `*clientes` `*distribuir` |
 
-### Agentes Especialistas (14)
+### Agentes Especialistas (15)
 
 Cada um é expert em sua área, com legislação e procedimentos específicos.
 
@@ -133,7 +148,8 @@ Cada um é expert em sua área, com legislação e procedimentos específicos.
 |--------|---------|------|-----------|
 | `@escrituracao` | Dr. Lançamento | **Contabilidade** | Escrituração, plano de contas, razão, diário, balancete, conciliação bancária, demonstrações |
 | `@fiscal` | Dra. Fiscal | **Fiscal** | Escrituração fiscal, apuração de ICMS, IPI, ISS, PIS, COFINS, livros fiscais |
-| `@tributario` | Dr. Tributo | **Tributário** | Planejamento avançado, elisão fiscal, reestruturação societária, holdings, incentivos |
+| `@tributario` | Dr. Tributo | **Tributário** | Planejamento avançado, elisão fiscal, reestruturação societária, incentivos |
+| `@holding` | Dr. Patrimônio | **Holdings** | Holding patrimonial/familiar/mista, planejamento sucessório, integralização de bens, ITCMD, ITBI |
 | `@folha` | Dra. Pessoal | **DP/Folha** | Folha de pagamento, rescisões, férias, 13o, eSocial, DCTFWeb, GFIP |
 | `@sped` | Dr. Digital | **SPED** | ECD, ECF, EFD-Contribuições, EFD ICMS/IPI, DCTF, validação e transmissão |
 | `@simples` | Dra. Simplifica | **Simples Nacional** | DAS, PGDAS-D, DEFIS, Fator R, sublimites, MEI, parcelamento |
@@ -148,28 +164,67 @@ Cada um é expert em sua área, com legislação e procedimentos específicos.
 
 ---
 
-## 14 Áreas da Contabilidade Cobertas
+## Holdings e Planejamento Patrimonial
+
+O ContabilidadeOS inclui um módulo completo de **holdings** com o agente `@holding` (Dr. Patrimônio), cobrindo:
+
+### Tipos de Holding Suportados
+
+| Tipo | O que é | Quando usar |
+|------|---------|-------------|
+| **Patrimonial Pura** | Administração de bens próprios (imóveis, investimentos) | Patrimônio imobiliário com renda de aluguéis |
+| **Familiar** | Concentrar patrimônio familiar + planejamento sucessório | Família com patrimônio relevante que precisa planejar sucessão |
+| **Mista** | Administração de bens + participação em outras empresas | Grupos empresariais com patrimônio e operações |
+| **De Participações** | Deter quotas/ações de outras empresas | Grupos com múltiplas empresas operacionais |
+
+### O que o `@holding` faz
+
+- Diagnóstico patrimonial completo (bens, valores, rendas, família)
+- Simulação tributária comparativa: **Pessoa Física vs Holding** (Lucro Presumido e Lucro Real)
+- Análise de **ITBI** (imunidade na integralização - art. 156, §2o, I, CF)
+- Cálculo de **ITCMD** por estado (doação de quotas)
+- Elaboração de contrato social com **cláusulas protetivas**
+- Acordo de sócios com inalienabilidade, impenhorabilidade, incomunicabilidade
+- Planejamento de **doação de quotas com reserva de usufruto**
+- Cálculo de **payback** (custo de implementação vs economia)
+- Integralização de bens ao capital social (art. 23, Lei 9.249/95)
+- Governança familiar e plano de sucessão
+
+### Economia Tributária Típica
+
+| Receita de Aluguel | IR como PF | Tributos na Holding (LP) | Economia Mensal |
+|-------------------|-----------|-------------------------|-----------------|
+| R$ 10.000/mês | ~R$ 1.880 (18,8%) | ~R$ 1.133 (11,33%) | ~R$ 747 |
+| R$ 20.000/mês | ~R$ 4.423 (22,1%) | ~R$ 2.266 (11,33%) | ~R$ 2.157 |
+| R$ 50.000/mês | ~R$ 12.526 (25,1%) | ~R$ 5.665 (11,33%) | ~R$ 6.861 |
+
+> Valores aproximados para referência. Simulação real considera deduções, adicional de IRPJ e situação específica do cliente.
+
+---
+
+## 15 Áreas da Contabilidade Cobertas
 
 | # | Área | Agente | Legislação Principal |
 |---|------|--------|---------------------|
 | 1 | Escrituração Contábil | `@escrituracao` | NBC TG, ITG 2000, Lei 6.404/76 |
 | 2 | Escrita Fiscal | `@fiscal` | LC 87/96, LC 116/2003, Decreto 7.212/2010 |
 | 3 | Planejamento Tributário | `@tributario` | CTN, CF arts. 145-162, Decreto 9.580/2018 |
-| 4 | Departamento Pessoal | `@folha` | CLT, Lei 8.212/91, Decreto 3.048/99 |
-| 5 | SPED | `@sped` | Decreto 6.022/2007, IN RFB 2.003/2021 |
-| 6 | Simples Nacional | `@simples` | LC 123/2006, Res. CGSN 140/2018 |
-| 7 | Lucro Real | `@lucro-real` | Decreto 9.580/2018, Lei 12.973/2014 |
-| 8 | Lucro Presumido | `@lucro-presumido` | Lei 9.718/98, Lei 9.430/96 |
-| 9 | Auditoria Interna | `@auditoria` | NBC TA, NBC TI, NBC PA |
-| 10 | Societário | `@societario` | CC/2002, IN DREI 81/2020 |
-| 11 | Contabilidade Internacional | `@internacional` | CPC/IFRS, Lei 12.973/2014 |
-| 12 | Contabilidade Rural | `@rural` | CPC 29, Lei 8.023/90 |
-| 13 | Contabilidade Pública | `@publica` | Lei 4.320/64, LRF (LC 101/2000) |
-| 14 | Terceiro Setor | `@terceiro-setor` | ITG 2002, Lei 13.019/2014 |
+| 4 | Holdings e Planejamento Patrimonial | `@holding` | CC/2002, Lei 9.249/95, CF art. 156 |
+| 5 | Departamento Pessoal | `@folha` | CLT, Lei 8.212/91, Decreto 3.048/99 |
+| 6 | SPED | `@sped` | Decreto 6.022/2007, IN RFB 2.003/2021 |
+| 7 | Simples Nacional | `@simples` | LC 123/2006, Res. CGSN 140/2018 |
+| 8 | Lucro Real | `@lucro-real` | Decreto 9.580/2018, Lei 12.973/2014 |
+| 9 | Lucro Presumido | `@lucro-presumido` | Lei 9.718/98, Lei 9.430/96 |
+| 10 | Auditoria Interna | `@auditoria` | NBC TA, NBC TI, NBC PA |
+| 11 | Societário | `@societario` | CC/2002, IN DREI 81/2020 |
+| 12 | Contabilidade Internacional | `@internacional` | CPC/IFRS, Lei 12.973/2014 |
+| 13 | Contabilidade Rural | `@rural` | CPC 29, Lei 8.023/90 |
+| 14 | Contabilidade Pública | `@publica` | Lei 4.320/64, LRF (LC 101/2000) |
+| 15 | Terceiro Setor | `@terceiro-setor` | ITG 2002, Lei 13.019/2014 |
 
 ---
 
-## 5 Workflows de Orquestração
+## 6 Workflows de Orquestração
 
 Workflows são fluxos completos que coordenam múltiplos agentes em sequência, com quality gates e checkpoints humanos.
 
@@ -251,6 +306,25 @@ Entrevista (@intake)
                     → Distribuição para Especialista (@case-manager)
 ```
 
+### 6. Ciclo de Estruturação de Holding (`holding-structuring-cycle`)
+
+Workflow completo de estruturação de holding patrimonial/familiar.
+
+```
+Diagnóstico Patrimonial (@holding)
+    → Simulação Tributária PF vs Holding (@holding)
+        → Estruturação Societária (@holding)
+            → Verificação de Cálculos (@verificador)       ← Quality Gate BLOCK
+                → Revisão de Qualidade (@reviewer)          ← Quality Gate BLOCK
+                    → [Contador Aprova Estrutura]           ← Human Checkpoint
+                        → Constituição Formal (@societario)
+                            → Integralização de Bens (@holding)
+                                → Planejamento Sucessório (@holding)
+                                    → Configuração de Obrigações (@case-manager)
+```
+
+**10 fases** | Análise de ITBI, ITCMD, IR sobre ganho de capital, payback
+
 ---
 
 ## Pipeline de Qualidade
@@ -287,8 +361,9 @@ A legislação tributária brasileira varia significativamente por estado e muni
 |---------|----------|--------------|
 | **ICMS** | Cada estado tem RICMS e alíquotas próprias | `@fiscal` + `@verificador` |
 | **ISS** | Cada município define alíquota (2% a 5%) | `@fiscal` + `@verificador` |
-| **ITCMD** | Alíquotas variam por estado | `@tributario` + `@verificador` |
-| **IPTU/ITBI** | Legislação 100% municipal | `@tributario` |
+| **ITCMD** | Alíquotas variam por estado (2% a 8%) | `@holding` + `@verificador` |
+| **ITBI** | Legislação 100% municipal | `@holding` + `@verificador` |
+| **IPTU/ITBI** | Legislação municipal | `@tributario` |
 | **Custas e taxas** | Variam por estado | `@case-manager` |
 | **Incentivos fiscais** | Programas estaduais distintos | `@tributario` |
 
@@ -298,7 +373,7 @@ O `@verificador` bloqueia qualquer output que aplique legislação do estado err
 
 ## Knowledge Base Incluída
 
-O sistema vem com 6 bases de conhecimento prontas para consulta:
+O sistema vem com 7 bases de conhecimento prontas para consulta:
 
 | Referência | Arquivo | Conteúdo |
 |-----------|---------|----------|
@@ -308,6 +383,7 @@ O sistema vem com 6 bases de conhecimento prontas para consulta:
 | Prescrição e Decadência | `tabela-prescricao-fiscal.md` | Prazos de prescrição e decadência tributária |
 | Normas Contábeis | `normas-contabeis.md` | NBCs TG, ITGs e CPCs principais |
 | Fontes Oficiais | `fontes-contabeis.md` | Catálogo de fontes (RFB, CFC, SEFAZ, etc.) |
+| Holdings no Brasil | `holdings.md` | Tipos, legislação, tributação PF vs PJ, ITBI, ITCMD, cláusulas protetivas |
 
 ---
 
@@ -322,7 +398,7 @@ ContabilidadeOS/
 │   ├── project-config.yaml                # Configuração do escritório (personalize aqui!)
 │   ├── user-guide.md                      # Guia de uso rápido
 │   └── accounting-practice/
-│       ├── agents/                        # 20 agentes especializados
+│       ├── agents/                        # 21 agentes especializados
 │       │   ├── intake.md                  #   Dra. Acolhida — Triagem
 │       │   ├── strategist.md              #   Dr. Planejador — Estratégia
 │       │   ├── researcher.md              #   Dra. Norma — Pesquisa
@@ -332,6 +408,7 @@ ContabilidadeOS/
 │       │   ├── escrituracao.md            #   Dr. Lançamento — Contábil
 │       │   ├── fiscal.md                  #   Dra. Fiscal — Fiscal
 │       │   ├── tributario.md              #   Dr. Tributo — Tributário
+│       │   ├── holding.md                 #   Dr. Patrimônio — Holdings
 │       │   ├── folha.md                   #   Dra. Pessoal — DP/Folha
 │       │   ├── sped.md                    #   Dr. Digital — SPED
 │       │   ├── simples.md                 #   Dra. Simplifica — Simples Nacional
@@ -343,46 +420,52 @@ ContabilidadeOS/
 │       │   ├── rural.md                   #   Dra. Campo — Rural
 │       │   ├── publica.md                 #   Dr. Público — Pública
 │       │   └── terceiro-setor.md          #   Dra. Social — 3o Setor
-│       ├── agent-teams/                   # 6 equipes pré-configuradas
+│       ├── agent-teams/                   # 7 equipes pré-configuradas
 │       │   ├── team-full.yaml             #   Equipe completa (todos)
 │       │   ├── team-fiscal.yaml           #   Equipe fiscal
 │       │   ├── team-folha.yaml            #   Equipe de folha/DP
 │       │   ├── team-sped.yaml             #   Equipe SPED
 │       │   ├── team-auditoria.yaml        #   Equipe de auditoria
-│       │   └── team-consultivo.yaml       #   Equipe consultiva
-│       ├── tasks/                         # 30 tasks operacionais
+│       │   ├── team-consultivo.yaml       #   Equipe consultiva
+│       │   └── team-holding.yaml          #   Equipe de holding/patrimonial
+│       ├── tasks/                         # 33 tasks operacionais
 │       │   ├── intake/                    #   3 tasks de intake
 │       │   ├── analise/                   #   3 tasks de análise
 │       │   ├── escrituracao/              #   4 tasks de escrituração
 │       │   ├── sped/                      #   4 tasks de SPED
 │       │   ├── folha/                     #   4 tasks de folha
+│       │   ├── holding/                   #   3 tasks de holding
 │       │   ├── demonstracoes/             #   4 tasks de demonstrações
 │       │   ├── revisao/                   #   6 tasks de revisão
 │       │   └── gestao/                    #   2 tasks de gestão
-│       ├── templates/                     # 20 templates de documentos
+│       ├── templates/                     # 23 templates de documentos
 │       │   ├── caso/                      #   Ficha, checklist, guia, certidão
 │       │   ├── demonstracoes/             #   BP, DRE, DFC, notas explicativas
 │       │   ├── declaracoes/               #   IRPJ, ECD, ECF, DCTF
 │       │   ├── folha/                     #   Folha, rescisão, eSocial
+│       │   ├── holding/                   #   Contrato social, planej. sucessório, simulação
 │       │   ├── contratos/                 #   Contrato e distrato de serviços
 │       │   └── pareceres/                 #   Parecer, planejamento, auditoria
-│       ├── checklists/                    # 6 checklists de qualidade
+│       ├── checklists/                    # 7 checklists de qualidade
 │       │   ├── intake-checklist.md
 │       │   ├── fechamento-mensal-checklist.md
 │       │   ├── fechamento-anual-checklist.md
 │       │   ├── sped-checklist.md
 │       │   ├── folha-pagamento-checklist.md
-│       │   └── auditoria-checklist.md
-│       └── workflows/                     # 5 workflows de orquestração
+│       │   ├── auditoria-checklist.md
+│       │   └── holding-checklist.md
+│       └── workflows/                     # 6 workflows de orquestração
 │           ├── monthly-closing-cycle.yaml
 │           ├── annual-closing-cycle.yaml
 │           ├── payroll-cycle.yaml
 │           ├── audit-cycle.yaml
-│           └── client-intake-cycle.yaml
-├── squads/                                # 10 squads por área contábil
+│           ├── client-intake-cycle.yaml
+│           └── holding-structuring-cycle.yaml
+├── squads/                                # 11 squads por área contábil
 │   ├── squad-contabil/
 │   ├── squad-fiscal/
 │   ├── squad-tributario/
+│   ├── squad-holding/
 │   ├── squad-folha/
 │   ├── squad-sped/
 │   ├── squad-simples/
@@ -392,13 +475,14 @@ ContabilidadeOS/
 │   └── squad-societario/
 ├── docs/
 │   ├── clients/                           # Fichas de clientes (geradas em runtime)
-│   └── knowledge-base/                    # 6 bases de referência
+│   └── knowledge-base/                    # 7 bases de referência
 │       ├── calendario-fiscal.md
 │       ├── tabela-impostos.md
 │       ├── tabela-aliquotas-simples.md
 │       ├── tabela-prescricao-fiscal.md
 │       ├── normas-contabeis.md
-│       └── fontes-contabeis.md
+│       ├── fontes-contabeis.md
+│       └── holdings.md
 ├── CLAUDE.md                              # Instruções do orquestrador IA
 ├── package.json
 └── README.md
@@ -440,8 +524,8 @@ O ContabilidadeOS é governado por 6 princípios invioláveis definidos em `cons
 
 | # | Princípio | O que significa |
 |---|-----------|----------------|
-| 1 | **Ética CFC** | Todo output respeita o Codigo de Etica do Contador e as NBCs |
-| 2 | **Sigilo** | Dados de clientes **nunca** sao cruzados entre contas |
+| 1 | **Ética CFC** | Todo output respeita o Código de Ética do Contador e as NBCs |
+| 2 | **Sigilo** | Dados de clientes **nunca** são cruzados entre contas |
 | 3 | **Fundamentação Verificada** | Toda citação normativa é auditada pelo `@verificador` |
 | 4 | **Consciência Estadual** | Respeita legislação que varia por estado e município |
 | 5 | **Prazos são Sagrados** | Alertas automáticos sobre obrigações acessórias |
@@ -485,6 +569,20 @@ O ContabilidadeOS é governado por 6 princípios invioláveis definidos em `cons
 @fiscal *apurar-icms                   # Apurar ICMS
 @fiscal *apurar-pis-cofins            # Apurar PIS/COFINS
 @fiscal *gerar-guia                    # Gerar guia de recolhimento
+```
+
+### Holdings e Planejamento Patrimonial
+
+```bash
+@holding *diagnostico             # Diagnóstico patrimonial completo
+@holding *simular                 # Simulação tributária PF vs Holding
+@holding *estruturar              # Estruturar holding completa
+@holding *integralizar            # Integralizar bens ao capital social
+@holding *sucessao                # Planejamento sucessório via holding
+@holding *doacao-quotas           # Doação de quotas com reserva de usufruto
+@holding *acordo-socios           # Elaborar acordo de sócios
+@holding *blindagem               # Análise de proteção patrimonial lícita
+@holding *governanca              # Governança familiar/corporativa
 ```
 
 ### Regimes Tributários
@@ -573,7 +671,7 @@ MIT License - Use, modifique e distribua livremente.
 ---
 
 <p align="center">
-  <i>"A contabilidade e a linguagem dos negocios." — Warren Buffett</i>
+  <i>"A contabilidade é a linguagem dos negócios." — Warren Buffett</i>
 </p>
 
 <p align="center">

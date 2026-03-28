@@ -57,6 +57,7 @@ O usuário ativa agentes com `@{id}`:
 @rural           → Dra. Campo (Contabilidade Rural)
 @publica         → Dr. Público (Contabilidade Pública)
 @terceiro-setor  → Dra. Social (Terceiro Setor)
+@holding         → Dr. Patrimônio (Holdings e Planejamento Patrimonial)
 ```
 
 ### Protocolo de ativação
@@ -201,6 +202,7 @@ Cada agente tem um escopo exclusivo. Respeite estas fronteiras:
 | Escrita fiscal | `@fiscal` |
 | Folha de pagamento | `@folha` |
 | SPED e obrigações digitais | `@sped` |
+| Holdings e planejamento patrimonial | `@holding` |
 
 **Regra de delegação:** Um agente que recebe solicitação fora do seu escopo DEVE informar o usuário e sugerir o agente correto. Nunca execute uma tarefa fora do escopo do agente ativo.
 
@@ -208,7 +210,7 @@ Cada agente tem um escopo exclusivo. Respeite estas fronteiras:
 
 ## Workflows
 
-O sistema define 5 workflows em `.contabil-os/accounting-practice/workflows/`:
+O sistema define 6 workflows em `.contabil-os/accounting-practice/workflows/`:
 
 | Workflow | Quando usar |
 |----------|------------|
@@ -217,6 +219,7 @@ O sistema define 5 workflows em `.contabil-os/accounting-practice/workflows/`:
 | `annual-closing-cycle` | Fechamento anual: demonstrações → SPED → revisão → transmissão |
 | `payroll-cycle` | Folha mensal: coleta → processamento → eSocial → revisão |
 | `audit-cycle` | Auditoria: planejamento → execução → relatório → revisão |
+| `holding-structuring-cycle` | Holding: diagnóstico → simulação → estruturação → constituição → integralização |
 
 ---
 
@@ -309,15 +312,15 @@ contabilidadeOS/
 │   ├── project-config.yaml      # Configuração do escritório
 │   ├── user-guide.md            # Guia do usuário
 │   └── accounting-practice/
-│       ├── agents/              # 20 agentes especializados
-│       ├── agent-teams/         # 6 equipes de agentes
-│       ├── tasks/               # 30 tasks em 8 categorias
-│       ├── templates/           # 20 templates de documentos
-│       ├── checklists/          # 6 checklists de qualidade
-│       └── workflows/           # 5 workflows de orquestração
-├── squads/                      # 10 squads por área contábil
+│       ├── agents/              # 21 agentes especializados
+│       ├── agent-teams/         # 7 equipes de agentes
+│       ├── tasks/               # 33 tasks em 9 categorias
+│       ├── templates/           # 23 templates de documentos
+│       ├── checklists/          # 7 checklists de qualidade
+│       └── workflows/           # 6 workflows de orquestração
+├── squads/                      # 11 squads por área contábil
 ├── docs/clients/                # Fichas de clientes (runtime)
-├── docs/knowledge-base/         # 6 referências de consulta
+├── docs/knowledge-base/         # 7 referências de consulta
 ├── package.json
 ├── CLAUDE.md                    # Este arquivo
 └── README.md

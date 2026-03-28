@@ -7,9 +7,12 @@ agents:
   - intake
   - strategist
   - tributario
+  - holding
   - researcher
+  - verificador
   - reviewer
   - case-manager
 
 workflows:
   - client-intake-cycle.yaml
+  - holding-structuring-cycle.yaml
